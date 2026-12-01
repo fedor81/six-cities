@@ -86,7 +86,7 @@ function Offer(): JSX.Element {
                 <h1 className="offer__name">
                   {offer.title}
                 </h1>
-                <OfferBookmarkButton />
+                <OfferBookmarkButton offerId={offer.id} isActive={offer.isBookmarked} />
               </div>
               <div className="offer__rating rating">
                 <RatingBar rating={offer.rating} />

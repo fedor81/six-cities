@@ -51,7 +51,7 @@ function OfferCardBody({
         </Link>
       </div>
       <div className="place-card__info">
-        <PriceBlock cost={cost} bookmarkActive={bookmarkActive} />
+        <PriceBlock cost={cost} offerId={offerId} bookmarkActive={bookmarkActive} />
         <div className="place-card__rating rating">
           <RatingBar rating={rating} />
         </div>

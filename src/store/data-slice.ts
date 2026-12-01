@@ -5,13 +5,16 @@ import { StatusCodes } from 'http-status-codes';
 import { CITIES, DataLoadingStatus } from '../const';
 import type { OfferDetail } from '../types/offer';
 import type { City, PlaceCard } from '../types/place-card';
-import { fetchOfferDetailsAction, fetchOffersAction, submitReviewAction } from './api-actions';
+import { fetchOfferDetailsAction, fetchOffersAction, changeFavoriteStatusAction, submitReviewAction } from './api-actions';
 
 export type DataState = {
   city: City;
   offers: PlaceCard[];
   offersStatus: DataLoadingStatus;
   offersError: string | null;
+  favorites: PlaceCard[];
+  favoritesStatus: DataLoadingStatus;
+  favoritesError: string | null;
   offerDetails: Record<string, OfferDetail>;
   nearbyOffers: Record<string, PlaceCard[]>;
   offerDetailsNotFound: Record<string, boolean>;
@@ -26,6 +29,9 @@ const initialState: DataState = {
   offers: [],
   offersStatus: DataLoadingStatus.Idle,
   offersError: null,
+  favorites: [],
+  favoritesStatus: DataLoadingStatus.Idle,
+  favoritesError: null,
   offerDetails: {},
   nearbyOffers: {},
   offerDetailsNotFound: {},
@@ -93,6 +99,38 @@ const dataSlice = createSlice({
       .addCase(submitReviewAction.rejected, (state, action) => {
         state.reviewSubmitStatus = DataLoadingStatus.Error;
         state.reviewSubmitError = action.payload ?? 'Не удалось отправить комментарий.';
+      })
+      .addCase(changeFavoriteStatusAction.fulfilled, (state, action) => {
+        const updatedOffer = action.payload;
+
+        const offerIndex = state.offers.findIndex((offer) => offer.id === updatedOffer.id);
+        if (offerIndex !== -1) {
+          state.offers[offerIndex] = updatedOffer;
+        }
+
+        const details = state.offerDetails[updatedOffer.id];
+        if (details) {
+          details.isBookmarked = updatedOffer.isBookmarked;
+        }
+
+        Object.values(state.nearbyOffers).forEach((nearby) => {
+          const index = nearby.findIndex((offer) => offer.id === updatedOffer.id);
+          if (index !== -1) {
+            nearby[index] = updatedOffer;
+          }
+        });
+
+        const favoriteIndex = state.favorites.findIndex((offer) => offer.id === updatedOffer.id);
+
+        if (updatedOffer.isBookmarked) {
+          if (favoriteIndex === -1) {
+            state.favorites.push(updatedOffer);
+          } else {
+            state.favorites[favoriteIndex] = updatedOffer;
+          }
+        } else if (favoriteIndex !== -1) {
+          state.favorites.splice(favoriteIndex, 1);
+        }
       });
   },
 });
