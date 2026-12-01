@@ -5,7 +5,7 @@ import { StatusCodes } from 'http-status-codes';
 import { CITIES, DataLoadingStatus } from '../const';
 import type { OfferDetail } from '../types/offer';
 import type { City, PlaceCard } from '../types/place-card';
-import { fetchOfferDetailsAction, fetchOffersAction, changeFavoriteStatusAction, submitReviewAction } from './api-actions';
+import { fetchOfferDetailsAction, fetchOffersAction, changeFavoriteStatusAction, fetchFavoritesAction, submitReviewAction } from './api-actions';
 
 export type DataState = {
   city: City;
@@ -65,6 +65,18 @@ const dataSlice = createSlice({
       .addCase(fetchOffersAction.rejected, (state, action) => {
         state.offersStatus = DataLoadingStatus.Error;
         state.offersError = action.payload ?? 'Не удалось загрузить предложения.';
+      })
+      .addCase(fetchFavoritesAction.pending, (state) => {
+        state.favoritesStatus = DataLoadingStatus.Loading;
+        state.favoritesError = null;
+      })
+      .addCase(fetchFavoritesAction.fulfilled, (state, action) => {
+        state.favorites = action.payload;
+        state.favoritesStatus = DataLoadingStatus.Success;
+      })
+      .addCase(fetchFavoritesAction.rejected, (state, action) => {
+        state.favoritesStatus = DataLoadingStatus.Error;
+        state.favoritesError = action.payload ?? 'Не удалось загрузить избранные предложения.';
       })
       .addCase(fetchOfferDetailsAction.pending, (state) => {
         state.offerDetailsStatus = DataLoadingStatus.Loading;

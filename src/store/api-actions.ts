@@ -92,6 +92,18 @@ export const fetchOffersAction = createAsyncThunk<PlaceCard[], undefined, ThunkC
   }
 );
 
+export const fetchFavoritesAction = createAsyncThunk<PlaceCard[], undefined, ThunkConfig>(
+  'data/fetchFavorites',
+  async (_arg, { extra: api, rejectWithValue }) => {
+    try {
+      const { data } = await api.get<OfferPreviewResponse[]>('/favorite');
+      return data.map(adaptOfferToClient);
+    } catch {
+      return rejectWithValue('Не удалось загрузить избранные предложения. Попробуйте ещё раз.');
+    }
+  }
+);
+
 export const fetchOfferDetailsAction = createAsyncThunk<
   OfferDetailsPayload,
   string,
