@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import CitiesList from '../../components/cities-list/cities-list';
 import Header from '../../components/header/header';
+import MainEmpty from '../../components/main-empty/main-empty';
 import Map from '../../components/map/map';
 import PlacesList from '../../components/places-list/places-list';
 import ServerError from '../../components/server-error/server-error';
@@ -32,6 +33,8 @@ function Main(): JSX.Element {
     [offers, city.name, sorting]
   );
 
+  const isEmpty = !isError && !isLoading && cityOffers.length === 0;
+
   const handleCityChange = (nextCity: City) => {
     dispatch(changeCity(nextCity));
   };
@@ -41,6 +44,48 @@ function Main(): JSX.Element {
   const handleSortingChange = (nextSorting: SortingType) => {
     setSorting(nextSorting);
   };
+
+  let placesContent: JSX.Element;
+
+  if (isError) {
+    placesContent = (
+      <div className="cities__places-container container">
+        <ServerError message={offersError ?? 'Не удалось загрузить предложения.'} />
+      </div>
+    );
+  } else if (isEmpty) {
+    placesContent = <MainEmpty cityName={city.name} />;
+  } else {
+    placesContent = (
+      <div className="cities__places-container container">
+        <section className="cities__places places">
+          <h2 className="visually-hidden">Places</h2>
+          <b className="places__found">{cityOffers.length} places to stay in {city.name}</b>
+          <SortingOptions
+            currentSorting={sorting}
+            onSortingChange={handleSortingChange}
+          />
+          {isLoading && <Spinner />}
+          {!isLoading && (
+            <PlacesList
+              offers={cityOffers}
+              activeOfferId={activeOfferId}
+              onHover={handleOfferHover}
+            />
+          )}
+        </section>
+        <div className="cities__right-section">
+          <section className="cities__map map">
+            <Map
+              city={city}
+              offers={cityOffers}
+              selectedOfferId={activeOfferId}
+            />
+          </section>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="page page--gray page--main">
@@ -56,39 +101,7 @@ function Main(): JSX.Element {
           />
         </div>
         <div className="cities">
-          <div className="cities__places-container container">
-            {isError ? (
-              <ServerError message={offersError ?? 'Не удалось загрузить предложения.'} />
-            ) : (
-              <section className="cities__places places">
-                <h2 className="visually-hidden">Places</h2>
-                <b className="places__found">{cityOffers.length} places to stay in {city.name}</b>
-                <SortingOptions
-                  currentSorting={sorting}
-                  onSortingChange={handleSortingChange}
-                />
-                {isLoading && <Spinner />}
-                {!isLoading && (
-                  <PlacesList
-                    offers={cityOffers}
-                    activeOfferId={activeOfferId}
-                    onHover={handleOfferHover}
-                  />
-                )}
-              </section>
-            )}
-            {!isError && (
-              <div className="cities__right-section">
-                <section className="cities__map map">
-                  <Map
-                    city={city}
-                    offers={cityOffers}
-                    selectedOfferId={activeOfferId}
-                  />
-                </section>
-              </div>
-            )}
-          </div>
+          {placesContent}
         </div>
       </main>
     </div>

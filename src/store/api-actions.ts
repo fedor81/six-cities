@@ -32,6 +32,11 @@ export type ReviewSubmitArg = {
   data: ReviewData;
 };
 
+export type ChangeFavoriteArg = {
+  offerId: string;
+  isFavorite: boolean;
+};
+
 export const checkAuth = createAsyncThunk<AuthInfoResponse, undefined, ThunkConfig>(
   'user/checkAuth',
   async (_arg, { extra: api, rejectWithValue }) => {
@@ -87,6 +92,18 @@ export const fetchOffersAction = createAsyncThunk<PlaceCard[], undefined, ThunkC
   }
 );
 
+export const fetchFavoritesAction = createAsyncThunk<PlaceCard[], undefined, ThunkConfig>(
+  'data/fetchFavorites',
+  async (_arg, { extra: api, rejectWithValue }) => {
+    try {
+      const { data } = await api.get<OfferPreviewResponse[]>('/favorite');
+      return data.map(adaptOfferToClient);
+    } catch {
+      return rejectWithValue('Не удалось загрузить избранные предложения. Попробуйте ещё раз.');
+    }
+  }
+);
+
 export const fetchOfferDetailsAction = createAsyncThunk<
   OfferDetailsPayload,
   string,
@@ -130,3 +147,19 @@ export const submitReviewAction = createAsyncThunk<Review, ReviewSubmitArg, Thun
     }
   }
 );
+
+export const changeFavoriteStatusAction = createAsyncThunk<PlaceCard, ChangeFavoriteArg, ThunkConfig>(
+  'data/changeFavoriteStatus',
+  async ({ offerId, isFavorite }, { extra: api, rejectWithValue }) => {
+    try {
+      const { data } = isFavorite
+        ? await api.post<OfferPreviewResponse>(`/favorite/${offerId}`)
+        : await api.delete<OfferPreviewResponse>(`/favorite/${offerId}`);
+
+      return adaptOfferToClient(data);
+    } catch {
+      return rejectWithValue('Не удалось обновить избранное. Попробуйте ещё раз.');
+    }
+  }
+);
+

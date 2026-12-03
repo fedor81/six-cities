@@ -1,17 +1,43 @@
-import { useMemo } from 'react';
+import { useEffect } from 'react';
 
 import Footer from '../../components/footer/footer';
 import Header from '../../components/header/header';
 import FavoritesPlacesList from '../../components/favorites-places-list/favorites-places-list';
-import { getBookmarkedOffersFromList } from '../../store/selectors';
-import type { PlaceCard } from '../../types/place-card';
+import Spinner from '../../components/spinner/spinner';
+import { DataLoadingStatus } from '../../const';
+import { fetchFavoritesAction } from '../../store/api-actions';
+import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import FavoritesEmpty from '../favorites-empty/favorites-empty';
 
-type FavoritesProps = {
-  offers: PlaceCard[];
-};
+function Favorites(): JSX.Element {
+  const dispatch = useAppDispatch();
+  const favorites = useAppSelector((state) => state.data.favorites);
+  const favoritesStatus = useAppSelector((state) => state.data.favoritesStatus);
 
-function Favorites({ offers }: FavoritesProps): JSX.Element {
-  const bookmarkedOffers = useMemo(() => getBookmarkedOffersFromList(offers), [offers]);
+  useEffect(() => {
+    dispatch(fetchFavoritesAction());
+  }, [dispatch]);
+
+  const isLoading = favoritesStatus === DataLoadingStatus.Idle
+    || favoritesStatus === DataLoadingStatus.Loading;
+
+  if (isLoading) {
+    return (
+      <div className="page">
+        <Header />
+        <main className="page__main page__main--favorites">
+          <div className="page__favorites-container container">
+            <Spinner label="Загрузка избранного…" />
+          </div>
+        </main>
+        <Footer withContainer />
+      </div>
+    );
+  }
+
+  if (favorites.length === 0) {
+    return <FavoritesEmpty />;
+  }
 
   return (
     <div className="page">
@@ -21,7 +47,7 @@ function Favorites({ offers }: FavoritesProps): JSX.Element {
         <div className="page__favorites-container container">
           <section className="favorites">
             <h1 className="favorites__title">Saved listing</h1>
-            <FavoritesPlacesList offers={bookmarkedOffers} />
+            <FavoritesPlacesList offers={favorites} />
           </section>
         </div>
       </main>

@@ -3,7 +3,7 @@ import { Route, BrowserRouter, Routes } from 'react-router-dom';
 
 import { AppRoute } from '../../const';
 import { checkAuth, fetchOffersAction } from '../../store/api-actions';
-import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { useAppDispatch } from '../../store/hooks';
 import Main from '../../pages/main/main';
 import NotFound from '../../pages/not-found/not-found';
 import PrivateRoute from '../private-route/private-route';
@@ -15,7 +15,6 @@ const Offer = lazy(() => import('../../pages/offer/offer'));
 
 function App(): JSX.Element {
   const dispatch = useAppDispatch();
-  const offers = useAppSelector((state) => state.data.offers);
 
   useEffect(() => {
     dispatch(checkAuth()).catch(() => {
@@ -34,7 +33,7 @@ function App(): JSX.Element {
             path={AppRoute.Favorites}
             element={
               <PrivateRoute>
-                <Favorites offers={offers} />
+                <Favorites />
               </PrivateRoute>
             }
           />

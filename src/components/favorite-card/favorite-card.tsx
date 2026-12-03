@@ -11,6 +11,7 @@ const FavoriteCardInner = ({
   type,
   rating,
   isPremium,
+  isBookmarked,
 }: PlaceCard): JSX.Element => (
   <article className="favorites__card place-card">
     <OfferCardBody
@@ -21,7 +22,7 @@ const FavoriteCardInner = ({
       type={type}
       imgSrc={img}
       offerId={id}
-      bookmarkActive
+      bookmarkActive={isBookmarked}
       imgWidth={150}
       imgHeight={110}
     />
