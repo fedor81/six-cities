@@ -1,19 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
-import faker from 'faker';
 
-import type { City } from '../../types/place-card';
 import { renderWithProviders } from '../../test/render';
+import { makeCity } from '../../test/factories';
 import CitiesList from './cities-list';
-
-const makeCity = (name = faker.address.cityName()): City => ({
-  name,
-  location: {
-    latitude: faker.datatype.number(),
-    longitude: faker.datatype.number(),
-    zoom: faker.datatype.number({ min: 1, max: 20 }),
-  },
-});
 
 describe('CitiesList', () => {
   it('renders every city link', () => {

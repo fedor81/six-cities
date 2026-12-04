@@ -1,24 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
-import faker from 'faker';
-
-import type { Review } from '../../types/offer';
 import { renderWithProviders } from '../../test/render';
+import { makeReview } from '../../test/factories';
 import ReviewItem from './review-item';
 import ReviewList from './review-list';
-
-const makeReview = (overrides: Partial<Review> = {}): Review => ({
-  id: faker.datatype.uuid(),
-  date: faker.date.recent().toISOString(),
-  user: {
-    name: faker.name.findName(),
-    avatarUrl: faker.image.imageUrl(),
-    isPro: faker.datatype.boolean(),
-  },
-  comment: faker.lorem.sentence(),
-  rating: 5,
-  ...overrides,
-});
 
 describe('ReviewItem', () => {
   it('renders author, comment, date and rating', () => {

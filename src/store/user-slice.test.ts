@@ -9,18 +9,10 @@ vi.mock('../api', () => ({
 
 import { dropToken, saveToken } from '../api';
 import { AuthorizationStatus } from '../const';
-import type { AuthInfoResponse } from '../types/server';
 import { makeUserState } from '../test/store';
+import { makeAuthInfo } from '../test/factories';
 import { checkAuth, login, logout } from './api-actions';
 import { setAuthorizationStatus, setUser, userReducer } from './user-slice';
-
-const makeAuthInfo = (): AuthInfoResponse => ({
-  email: faker.internet.email(),
-  name: faker.name.findName(),
-  avatarUrl: faker.image.imageUrl(),
-  isPro: faker.datatype.boolean(),
-  token: faker.datatype.uuid(),
-});
 
 describe('userReducer', () => {
   beforeEach(() => {

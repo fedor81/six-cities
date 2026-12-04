@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import faker from 'faker';
 
 import { CITIES, DataLoadingStatus } from '../const';
-import { PlaceCardType } from '../types/place-card';
-import type { City, PlaceCard } from '../types/place-card';
-import type { OfferDetail, Review, User } from '../types/offer';
 import { makeDataState } from '../test/store';
+import {
+  makeCity,
+  makeOffer,
+  makeOfferDetail,
+  makeReview,
+} from '../test/factories';
 import { dataReducer, changeCity, fillOffers } from './data-slice';
 import {
   changeFavoriteStatusAction,
@@ -14,56 +17,6 @@ import {
   fetchOffersAction,
   submitReviewAction,
 } from './api-actions';
-
-const makeCity = (name = faker.address.cityName()): City => ({
-  name,
-  location: {
-    latitude: faker.datatype.number(),
-    longitude: faker.datatype.number(),
-    zoom: faker.datatype.number({ min: 1, max: 20 }),
-  },
-});
-
-const makeUser = (): User => ({
-  name: faker.name.findName(),
-  avatarUrl: faker.image.imageUrl(),
-  isPro: faker.datatype.boolean(),
-});
-
-const makeOffer = (overrides: Partial<PlaceCard> = {}): PlaceCard => ({
-  id: faker.datatype.uuid(),
-  img: faker.image.imageUrl(),
-  cost: faker.datatype.number({ min: 50, max: 500 }),
-  title: faker.lorem.words(),
-  type: PlaceCardType.Apartment,
-  rating: 80,
-  isPremium: faker.datatype.boolean(),
-  isBookmarked: faker.datatype.boolean(),
-  city: makeCity(),
-  location: makeCity().location,
-  ...overrides,
-});
-
-const makeReview = (overrides: Partial<Review> = {}): Review => ({
-  id: faker.datatype.uuid(),
-  date: faker.date.recent().toISOString(),
-  user: makeUser(),
-  comment: faker.lorem.sentence(),
-  rating: 5,
-  ...overrides,
-});
-
-const makeOfferDetail = (overrides: Partial<OfferDetail> = {}): OfferDetail => ({
-  ...makeOffer(),
-  description: faker.lorem.sentence(),
-  images: [faker.image.imageUrl(), faker.image.imageUrl()],
-  goods: [faker.commerce.productName()],
-  host: makeUser(),
-  bedrooms: faker.datatype.number({ min: 1, max: 5 }),
-  maxAdults: faker.datatype.number({ min: 1, max: 5 }),
-  reviews: [makeReview()],
-  ...overrides,
-});
 
 describe('dataReducer', () => {
   it('returns the initial state', () => {

@@ -1,38 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
-import faker from 'faker';
-
 import { AuthorizationStatus } from '../../const';
-import { PlaceCardType } from '../../types/place-card';
 import type { PlaceCard } from '../../types/place-card';
-import type { AuthInfoResponse } from '../../types/server';
 import { renderWithProviders } from '../../test/render';
 import { createTestStore, makeRootState } from '../../test/store';
+import { makeAuthInfo, makeOffer } from '../../test/factories';
 import Header from './header';
-
-const makeAuthInfo = (): AuthInfoResponse => ({
-  email: faker.internet.email(),
-  name: faker.name.findName(),
-  avatarUrl: faker.image.imageUrl(),
-  isPro: faker.datatype.boolean(),
-  token: faker.datatype.uuid(),
-});
-
-const makeOffer = (isBookmarked: boolean): PlaceCard => ({
-  id: faker.datatype.uuid(),
-  img: faker.image.imageUrl(),
-  cost: faker.datatype.number({ min: 50, max: 500 }),
-  title: faker.lorem.words(),
-  type: PlaceCardType.Apartment,
-  rating: 80,
-  isPremium: faker.datatype.boolean(),
-  isBookmarked,
-  city: {
-    name: faker.address.cityName(),
-    location: { latitude: faker.datatype.number(), longitude: faker.datatype.number(), zoom: 10 },
-  },
-  location: { latitude: faker.datatype.number(), longitude: faker.datatype.number(), zoom: 10 },
-});
 
 function createHeaderStore(
   status: AuthorizationStatus,
@@ -64,7 +37,7 @@ describe('Header', () => {
     const store = createTestStore({
       preloadedState: makeRootState({
         user: { authorizationStatus: AuthorizationStatus.Auth, user },
-        data: { offers: [makeOffer(true), makeOffer(true), makeOffer(false)] },
+        data: { offers: [makeOffer({ isBookmarked: true }), makeOffer({ isBookmarked: true }), makeOffer({ isBookmarked: false })] },
       }),
     });
 
