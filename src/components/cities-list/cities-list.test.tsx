@@ -7,7 +7,7 @@ import CitiesList from './cities-list';
 
 describe('CitiesList', () => {
   it('renders every city link', () => {
-    const cities = [makeCity(), makeCity(), makeCity()];
+    const cities = [makeCity('Paris'), makeCity('Amsterdam'), makeCity('Berlin')];
 
     renderWithProviders(
       <CitiesList cities={cities} activeCity={cities[0]} onCityChange={vi.fn()} />,
@@ -19,7 +19,7 @@ describe('CitiesList', () => {
   });
 
   it('marks the active city link', () => {
-    const cities = [makeCity(), makeCity()];
+    const cities = [makeCity('Paris'), makeCity('Amsterdam')];
 
     renderWithProviders(
       <CitiesList cities={cities} activeCity={cities[1]} onCityChange={vi.fn()} />,

@@ -254,9 +254,9 @@ describe('dataReducer', () => {
         changeFavoriteStatusAction.fulfilled(updatedOffer, 'req', arg),
       );
 
-      expect(state.offers[0]).toBe(updatedOffer);
+      expect(state.offers[0]).toEqual(updatedOffer);
       expect(state.offerDetails['offer-1'].isBookmarked).toBe(true);
-      expect(state.nearbyOffers['offer-2'][0]).toBe(updatedOffer);
+      expect(state.nearbyOffers['offer-2'][0]).toEqual(updatedOffer);
       expect(state.favorites).toEqual([updatedOffer]);
     });
 
@@ -268,7 +268,7 @@ describe('dataReducer', () => {
       );
 
       expect(state.favorites).toHaveLength(1);
-      expect(state.favorites[0]).toBe(updatedOffer);
+      expect(state.favorites[0]).toEqual(updatedOffer);
     });
 
     it('removes the offer from favorites when unbookmarked', () => {

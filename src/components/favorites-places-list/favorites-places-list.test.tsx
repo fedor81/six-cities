@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
-import faker from 'faker';
 
 import { renderWithProviders } from '../../test/render';
 import { makeCity, makeOffer } from '../../test/factories';
@@ -8,8 +7,8 @@ import FavoritesPlacesList from './favorites-places-list';
 
 describe('FavoritesPlacesList', () => {
   it('groups offers by city', () => {
-    const firstCity = faker.address.cityName();
-    const secondCity = faker.address.county();
+    const firstCity = 'Paris';
+    const secondCity = 'Amsterdam';
     const offers = [
       makeOffer({ city: makeCity(firstCity) }),
       makeOffer({ city: makeCity(firstCity) }),
