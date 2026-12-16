@@ -17,6 +17,8 @@ type OfferCardBodyProps = {
   bookmarkActive: boolean;
   imgWidth?: number;
   imgHeight?: number;
+  imageWrapperClassName?: string;
+  infoClassName?: string;
 };
 
 function OfferCardBody({
@@ -30,6 +32,8 @@ function OfferCardBody({
   bookmarkActive,
   imgWidth = 260,
   imgHeight = 200,
+  imageWrapperClassName = '',
+  infoClassName = '',
 }: OfferCardBodyProps): JSX.Element {
   return (
     <>
@@ -38,7 +42,7 @@ function OfferCardBody({
           <span>Premium</span>
         </div>
       )}
-      <div className="place-card__image-wrapper">
+      <div className={`${imageWrapperClassName} place-card__image-wrapper`.trim()}>
         <Link to={`${AppRoute.Offer}/${offerId}`}>
           <img
             className="place-card__image"
@@ -51,7 +55,7 @@ function OfferCardBody({
           />
         </Link>
       </div>
-      <div className="place-card__info">
+      <div className={`${infoClassName} place-card__info`.trim()}>
         <PriceBlock cost={cost} offerId={offerId} bookmarkActive={bookmarkActive} />
         <div className="place-card__rating rating">
           <RatingBar rating={getRatingPercentage(rating)} />

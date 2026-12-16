@@ -27,6 +27,8 @@ const FavoriteCardInner = ({
       bookmarkActive={isBookmarked}
       imgWidth={150}
       imgHeight={110}
+      imageWrapperClassName="favorites__image-wrapper"
+      infoClassName="favorites__card-info"
     />
   </article>
 );

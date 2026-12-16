@@ -13,4 +13,11 @@ describe('FavoriteCard', () => {
     expect(screen.getByText(`€${offer.cost}`)).toBeInTheDocument();
     expect(screen.getByAltText('Place image')).toBeInTheDocument();
   });
+
+  it('applies favorites layout classes', () => {
+    const { container } = renderWithProviders(<FavoriteCard {...makeOffer()} />);
+
+    expect(container.querySelector('.favorites__image-wrapper')).toBeInTheDocument();
+    expect(container.querySelector('.favorites__card-info')).toBeInTheDocument();
+  });
 });
