@@ -13,6 +13,7 @@ describe('SortingOptions', () => {
     );
 
     expect(screen.getByText('Sort by')).toBeInTheDocument();
+    expect(container.querySelector('.places__sorting')).toHaveTextContent('Sort by Popular');
     expect(container.querySelectorAll('.places__option')).toHaveLength(
       SORTING_OPTIONS.length,
     );
