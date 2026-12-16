@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 
 import FavoriteCard from '../favorite-card/favorite-card';
-import type { PlaceCard } from '../../types/place-card';
+import type { PlaceCard } from '../../types';
+import { AppRoute } from '../../const';
 import { groupOffersByCity } from '../../store/selectors';
 
 type FavoritesPlacesListProps = {
@@ -17,9 +19,9 @@ function FavoritesPlacesList({ offers }: FavoritesPlacesListProps): JSX.Element 
         <li className="favorites__locations-items" key={cityName}>
           <div className="favorites__locations locations locations--current">
             <div className="locations__item">
-              <a className="locations__item-link" href="#">
+              <Link className="locations__item-link" to={AppRoute.Main}>
                 <span>{cityName}</span>
-              </a>
+              </Link>
             </div>
           </div>
           <div className="favorites__places">

@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { SORTING_OPTIONS, SortingType } from '../../const';
-import { renderWithProviders } from '../../test/render';
+import { renderWithProviders } from '../../test';
 import SortingOptions from './sorting-options';
 
 describe('SortingOptions', () => {

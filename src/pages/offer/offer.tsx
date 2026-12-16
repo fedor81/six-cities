@@ -7,21 +7,27 @@ import Header from '../../components/header/header';
 import Map from '../../components/map/map';
 import NearPlacesList from '../../components/near-places-list/near-places-list';
 import ReviewForm from '../../components/review-form/review-form';
-import ReviewList from '../../components/reviews-list/review-list';
-import RatingBar from '../../components/offer-card/rating-bar';
-import OfferBookmarkButton from '../../components/offer-card/offer-bookmark-button';
+import ReviewList from '../../components/reviews-list';
+import { OfferBookmarkButton, RatingBar } from '../../components/offer-card';
 import Spinner from '../../components/spinner/spinner';
-import { AppRoute, AuthorizationStatus } from '../../const';
-import { getNumericRating, getRatingPercentage } from '../../utils/rating';
+import { AppRoute, AuthorizationStatus, MAX_OFFER_IMAGES } from '../../const';
+import { getNumericRating, getRatingPercentage } from '../../utils';
+import {
+  getAuthorizationStatus,
+  getNearbyOffers,
+  getOfferDetails,
+  getOfferDetailsError,
+  getOfferDetailsNotFound,
+} from '../../store/selectors';
 
 function Offer(): JSX.Element {
   const { id } = useParams<{ id: string }>();
   const dispatch = useAppDispatch();
-  const offerDetails = useAppSelector((state) => state.data.offerDetails);
-  const nearbyOffers = useAppSelector((state) => state.data.nearbyOffers);
-  const offerDetailsNotFound = useAppSelector((state) => state.data.offerDetailsNotFound);
-  const offerDetailsError = useAppSelector((state) => state.data.offerDetailsError);
-  const authorizationStatus = useAppSelector((state) => state.user.authorizationStatus);
+  const offerDetails = useAppSelector(getOfferDetails);
+  const nearbyOffers = useAppSelector(getNearbyOffers);
+  const offerDetailsNotFound = useAppSelector(getOfferDetailsNotFound);
+  const offerDetailsError = useAppSelector(getOfferDetailsError);
+  const authorizationStatus = useAppSelector(getAuthorizationStatus);
 
   const isNotFound = id ? Boolean(offerDetailsNotFound[id]) : false;
 
@@ -68,7 +74,7 @@ function Offer(): JSX.Element {
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {[...new Set(offer.images)].slice(0, 6).map((image) => (
+              {[...new Set(offer.images)].slice(0, MAX_OFFER_IMAGES).map((image) => (
                 <div className="offer__image-wrapper" key={image}>
                   <img className="offer__image" src={image} alt={offer.title} />
                 </div>
@@ -97,10 +103,10 @@ function Offer(): JSX.Element {
                   {offer.type}
                 </li>
                 <li className="offer__feature offer__feature--bedrooms">
-                  {offer.bedrooms} Bedroom{offer.bedrooms > 1 ? 's' : ''}
+                  {offer.bedrooms} Bedroom{offer.bedrooms === 1 ? '' : 's'}
                 </li>
                 <li className="offer__feature offer__feature--adults">
-                  Max {offer.maxAdults} adult{offer.maxAdults > 1 ? 's' : ''}
+                  Max {offer.maxAdults} adult{offer.maxAdults === 1 ? '' : 's'}
                 </li>
               </ul>
               <div className="offer__price">

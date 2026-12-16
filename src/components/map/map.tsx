@@ -6,7 +6,7 @@ import {
   Map as LeafletMap,
   TileLayer,
 } from 'leaflet';
-import { PlaceCard, City } from '../../types/place-card';
+import { PlaceCard, City } from '../../types';
 import 'leaflet/dist/leaflet.css';
 import { URL_MARKER_DEFAULT, URL_MARKER_CURRENT } from './map-config';
 
@@ -16,16 +16,19 @@ type MapProps = {
   selectedOfferId: string | null;
 };
 
+const MARKER_ICON_SIZE: [number, number] = [40, 40];
+const MARKER_ICON_ANCHOR: [number, number] = [20, 40];
+
 const DEFAULT_CUSTOM_ICON = new Icon({
   iconUrl: URL_MARKER_DEFAULT,
-  iconSize: [40, 40],
-  iconAnchor: [20, 40],
+  iconSize: MARKER_ICON_SIZE,
+  iconAnchor: MARKER_ICON_ANCHOR,
 });
 
 const CURRENT_CUSTOM_ICON = new Icon({
   iconUrl: URL_MARKER_CURRENT,
-  iconSize: [40, 40],
-  iconAnchor: [20, 40],
+  iconSize: MARKER_ICON_SIZE,
+  iconAnchor: MARKER_ICON_ANCHOR,
 });
 
 function MapInner({ city, offers, selectedOfferId }: MapProps): JSX.Element {

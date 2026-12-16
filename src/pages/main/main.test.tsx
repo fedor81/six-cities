@@ -3,10 +3,8 @@ import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { DataLoadingStatus, SortingType } from '../../const';
-import { makeCity, makeOffer } from '../../test/factories';
-import { renderWithProviders } from '../../test/render';
-import { createTestStore, makeRootState } from '../../test/store';
-import type { RootStateOverrides } from '../../test/store';
+import { makeCity, makeOffer, renderWithProviders, createTestStore, makeRootState } from '../../test';
+import type { RootStateOverrides } from '../../test';
 import Main from './main';
 
 vi.mock('../../components/map/map', () => ({

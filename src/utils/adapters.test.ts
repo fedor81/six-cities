@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { makeServerOffer, makeServerOfferDetail, makeServerReview } from '../test/factories';
+import { makeServerOffer, makeServerOfferDetail, makeServerReview } from '../test';
 import { adaptOfferDetailToClient, adaptOfferToClient } from './adapters';
 
 describe('adaptOfferToClient', () => {

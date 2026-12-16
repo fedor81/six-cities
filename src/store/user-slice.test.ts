@@ -9,10 +9,9 @@ vi.mock('../api', () => ({
 
 import { dropToken, saveToken } from '../api';
 import { AuthorizationStatus } from '../const';
-import { makeUserState } from '../test/store';
-import { makeAuthInfo } from '../test/factories';
+import { makeAuthInfo, makeUserState } from '../test';
 import { checkAuth, login, logout } from './api-actions';
-import { setAuthorizationStatus, setUser, userReducer } from './user-slice';
+import { authorizationStatus, userReducer } from './user-slice';
 
 describe('userReducer', () => {
   beforeEach(() => {
@@ -26,37 +25,24 @@ describe('userReducer', () => {
     expect(state.user).toBeNull();
   });
 
-  it('handles setAuthorizationStatus', () => {
+  it('handles authorizationStatus', () => {
     const state = userReducer(
       makeUserState(),
-      setAuthorizationStatus(AuthorizationStatus.Auth),
+      authorizationStatus(AuthorizationStatus.Auth),
     );
 
     expect(state.authorizationStatus).toBe(AuthorizationStatus.Auth);
   });
 
-  it('handles setUser', () => {
-    const user = makeAuthInfo();
-    const state = userReducer(makeUserState(), setUser(user));
-
-    expect(state.user).toBe(user);
-  });
-
-  it('resets user to null with setUser(null)', () => {
-    const state = userReducer(makeUserState({ user: makeAuthInfo() }), setUser(null));
-
-    expect(state.user).toBeNull();
-  });
-
   describe('checkAuth', () => {
-    it('saves the token and authorizes on fulfilled', () => {
+    it('authorizes without side effects on fulfilled', () => {
       const user = makeAuthInfo();
       const state = userReducer(
         makeUserState(),
         checkAuth.fulfilled(user, 'req', undefined),
       );
 
-      expect(saveToken).toHaveBeenCalledWith(user.token);
+      expect(saveToken).not.toHaveBeenCalled();
       expect(state.user).toBe(user);
       expect(state.authorizationStatus).toBe(AuthorizationStatus.Auth);
     });
@@ -74,14 +60,14 @@ describe('userReducer', () => {
   describe('login', () => {
     const credentials = { email: faker.internet.email(), password: faker.internet.password() };
 
-    it('saves the token and authorizes on fulfilled', () => {
+    it('authorizes without side effects on fulfilled', () => {
       const user = makeAuthInfo();
       const state = userReducer(
         makeUserState(),
         login.fulfilled(user, 'req', credentials),
       );
 
-      expect(saveToken).toHaveBeenCalledWith(user.token);
+      expect(saveToken).not.toHaveBeenCalled();
       expect(state.user).toBe(user);
       expect(state.authorizationStatus).toBe(AuthorizationStatus.Auth);
     });
@@ -97,7 +83,7 @@ describe('userReducer', () => {
   });
 
   describe('logout', () => {
-    it('drops the token and clears the session on fulfilled', () => {
+    it('clears the session without side effects on fulfilled', () => {
       const state = userReducer(
         makeUserState({
           authorizationStatus: AuthorizationStatus.Auth,
@@ -106,7 +92,7 @@ describe('userReducer', () => {
         logout.fulfilled(undefined, 'req', undefined),
       );
 
-      expect(dropToken).toHaveBeenCalled();
+      expect(dropToken).not.toHaveBeenCalled();
       expect(state.user).toBeNull();
       expect(state.authorizationStatus).toBe(AuthorizationStatus.NoAuth);
     });

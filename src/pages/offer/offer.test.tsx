@@ -6,15 +6,8 @@ import MockAdapter from 'axios-mock-adapter';
 import { Route, Routes } from 'react-router-dom';
 
 import { AuthorizationStatus } from '../../const';
-import {
-  makeOffer,
-  makeOfferDetail,
-  makeReview,
-  makeServerOfferDetail,
-} from '../../test/factories';
-import { renderWithProviders } from '../../test/render';
-import { createTestStore, makeRootState } from '../../test/store';
-import type { RootStateOverrides } from '../../test/store';
+import { makeOffer, makeOfferDetail, makeReview, makeServerOfferDetail, renderWithProviders, createTestStore, makeRootState } from '../../test';
+import type { RootStateOverrides } from '../../test';
 import Offer from './offer';
 
 vi.mock('../../components/map/map', () => ({

@@ -1,38 +1,63 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, MouseEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 
 import Header from '../../components/header/header';
-import { AppRoute, AuthorizationStatus, CITIES } from '../../const';
-import { changeCity } from '../../store/data-slice';
-import { login } from '../../store/api-actions';
+import { AppRoute, AuthorizationStatus, CITIES, ERROR_MESSAGES } from '../../const';
+import { city as cityAction } from '../../store/data-slice';
+import { fetchFavoritesAction, fetchOffersAction, login } from '../../store/api-actions';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import type { LoginData } from '../../types/server';
+import { getAuthorizationStatus } from '../../store/selectors';
+import type { LoginData } from '../../types';
 
 function Login(): JSX.Element {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const authorizationStatus = useAppSelector((state) => state.user.authorizationStatus);
+  const authorizationStatus = useAppSelector(getAuthorizationStatus);
   const [formData, setFormData] = useState<LoginData>({ email: '', password: '' });
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const isMountedRef = useRef(true);
   const quickCity = useMemo(
     () => CITIES[Math.floor(Math.random() * CITIES.length)],
     [],
   );
 
+  useEffect(() => {
+    isMountedRef.current = true;
+
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const handleChange = (evt: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = evt.target;
     setFormData({ ...formData, [name]: value });
+    setLoginError(null);
   };
 
   const handleQuickCityClick = (evt: MouseEvent<HTMLAnchorElement>) => {
     evt.preventDefault();
-    dispatch(changeCity(quickCity));
+    dispatch(cityAction(quickCity));
     navigate(AppRoute.Main);
   };
 
   const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
-    dispatch(login(formData)).catch(() => undefined);
+    setLoginError(null);
+    dispatch(login(formData))
+      .unwrap()
+      .then(() => {
+        dispatch(fetchOffersAction());
+        dispatch(fetchFavoritesAction());
+      })
+      .catch((error: unknown) => {
+        if (isMountedRef.current) {
+          setLoginError(
+            typeof error === 'string' ? error : ERROR_MESSAGES.loginUnavailable,
+          );
+        }
+      });
   };
 
   if (authorizationStatus === AuthorizationStatus.Auth) {
@@ -74,6 +99,9 @@ function Login(): JSX.Element {
                   onChange={handleChange}
                 />
               </div>
+              {loginError && (
+                <p className="login__error" role="alert">{loginError}</p>
+              )}
               <button className="login__submit form__submit button" type="submit">Sign in</button>
             </form>
           </section>

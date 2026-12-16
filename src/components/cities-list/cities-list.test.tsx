@@ -2,8 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { renderWithProviders } from '../../test/render';
-import { makeCity } from '../../test/factories';
+import { renderWithProviders, makeCity } from '../../test';
 import CitiesList from './cities-list';
 
 describe('CitiesList', () => {

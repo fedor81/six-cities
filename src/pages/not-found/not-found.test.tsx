@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 
-import { renderWithProviders } from '../../test/render';
+import { renderWithProviders } from '../../test';
 import NotFound from './not-found';
 
 describe('NotFound', () => {

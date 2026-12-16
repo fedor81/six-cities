@@ -1,5 +1,7 @@
+import { MAX_PERCENT, MAX_RATING } from '../const';
+
 export function getRatingPercentage(rating: number): number {
-  return Math.round(rating) * 20;
+  return (Math.round(rating) / MAX_RATING) * MAX_PERCENT;
 }
 
 export function getNumericRating(rating: number): string {

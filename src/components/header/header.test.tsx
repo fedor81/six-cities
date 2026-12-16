@@ -5,15 +5,13 @@ import axios from 'axios';
 import type { AxiosInstance } from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import { AuthorizationStatus } from '../../const';
-import type { PlaceCard } from '../../types/place-card';
-import { renderWithProviders } from '../../test/render';
-import { createTestStore, makeRootState } from '../../test/store';
-import { makeAuthInfo, makeOffer } from '../../test/factories';
+import type { PlaceCard } from '../../types';
+import { renderWithProviders, createTestStore, makeRootState, makeAuthInfo, makeOffer } from '../../test';
 import Header from './header';
 
 function createHeaderStore(
   status: AuthorizationStatus,
-  offers: PlaceCard[] = makeRootState().data.offers,
+  favorites: PlaceCard[] = [],
   api?: AxiosInstance,
 ) {
   return createTestStore({
@@ -23,7 +21,7 @@ function createHeaderStore(
         authorizationStatus: status,
         user: status === AuthorizationStatus.Auth ? makeAuthInfo() : null,
       },
-      data: { offers },
+      data: { favorites },
     }),
   });
 }
@@ -55,7 +53,7 @@ describe('Header', () => {
     const store = createTestStore({
       preloadedState: makeRootState({
         user: { authorizationStatus: AuthorizationStatus.Auth, user },
-        data: { offers: [makeOffer({ isBookmarked: true }), makeOffer({ isBookmarked: true }), makeOffer({ isBookmarked: false })] },
+        data: { favorites: [makeOffer({ isBookmarked: true }), makeOffer({ isBookmarked: true })] },
       }),
     });
 
@@ -82,7 +80,7 @@ describe('Header', () => {
 
   it('logs the user out on sign out click', async () => {
     mockApi.onDelete('/logout').reply(204);
-    const store = createHeaderStore(AuthorizationStatus.Auth, undefined, api);
+    const store = createHeaderStore(AuthorizationStatus.Auth, [makeOffer({ isBookmarked: true })], api);
 
     renderWithProviders(<Header />, { store });
     await userEvent.click(screen.getByText('Sign out'));
@@ -93,6 +91,7 @@ describe('Header', () => {
       );
     });
     expect(store.getState().user.user).toBeNull();
+    expect(store.getState().data.favorites).toEqual([]);
     expect(mockApi.history.delete).toHaveLength(1);
   });
 });

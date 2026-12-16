@@ -1,4 +1,4 @@
-import type { City } from './types/place-card';
+import type { City } from './types';
 
 export enum AppRoute {
   Main = '/',
@@ -36,6 +36,27 @@ export enum DataLoadingStatus {
 }
 
 export const TOKEN_KEY = 'six-cities-token';
+
+export const MAX_RATING = 5;
+export const MAX_PERCENT = 100;
+export const MAX_OFFER_IMAGES = 6;
+export const NEARBY_OFFERS_LIMIT = 3;
+export const RATING_VALUES = [5, 4, 3, 2, 1];
+
+export const ERROR_MESSAGES = {
+  offersLoad: 'Не удалось загрузить предложения.',
+  offersLoadNetwork: 'Не удалось загрузить предложения. Проверьте подключение и попробуйте ещё раз.',
+  favoritesLoad: 'Не удалось загрузить избранные предложения.',
+  favoritesLoadNetwork: 'Не удалось загрузить избранные предложения. Попробуйте ещё раз.',
+  offerDetailsLoad: 'Не удалось загрузить детали предложения.',
+  offerNotFound: 'Предложение не найдено.',
+  reviewSubmit: 'Не удалось отправить комментарий.',
+  reviewSubmitNetwork: 'Не удалось отправить комментарий. Попробуйте ещё раз.',
+  favoriteUpdate: 'Не удалось обновить избранное. Попробуйте ещё раз.',
+  sessionExpired: 'Сессия истекла',
+  invalidCredentials: 'Неверные учётные данные',
+  loginUnavailable: 'Не удалось войти. Сервер недоступен, попробуйте позже.',
+} as const;
 
 export const CITIES: City[] = [
   {

@@ -5,16 +5,17 @@ import Header from '../../components/header/header';
 import FavoritesPlacesList from '../../components/favorites-places-list/favorites-places-list';
 import ServerError from '../../components/server-error/server-error';
 import Spinner from '../../components/spinner/spinner';
-import { DataLoadingStatus } from '../../const';
+import { DataLoadingStatus, ERROR_MESSAGES } from '../../const';
 import { fetchFavoritesAction } from '../../store/api-actions';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { getFavorites, getFavoritesError, getFavoritesStatus } from '../../store/selectors';
 import FavoritesEmpty from '../favorites-empty/favorites-empty';
 
 function Favorites(): JSX.Element {
   const dispatch = useAppDispatch();
-  const favorites = useAppSelector((state) => state.data.favorites);
-  const favoritesStatus = useAppSelector((state) => state.data.favoritesStatus);
-  const favoritesError = useAppSelector((state) => state.data.favoritesError);
+  const favorites = useAppSelector(getFavorites);
+  const favoritesStatus = useAppSelector(getFavoritesStatus);
+  const favoritesError = useAppSelector(getFavoritesError);
 
   useEffect(() => {
     dispatch(fetchFavoritesAction());
@@ -43,7 +44,7 @@ function Favorites(): JSX.Element {
         <Header />
         <main className="page__main page__main--favorites">
           <div className="page__favorites-container container">
-            <ServerError message={favoritesError ?? 'Не удалось загрузить избранные предложения.'} />
+            <ServerError message={favoritesError ?? ERROR_MESSAGES.favoritesLoad} />
           </div>
         </main>
         <Footer withContainer />

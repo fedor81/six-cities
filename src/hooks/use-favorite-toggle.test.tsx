@@ -8,9 +8,8 @@ import { act, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AuthorizationStatus } from '../const';
-import { makeOffer, makeServerOffer } from '../test/factories';
-import { createTestStore, makeRootState } from '../test/store';
-import { useFavoriteToggle } from './use-favorite-toggle';
+import { makeOffer, makeServerOffer, createTestStore, makeRootState } from '../test';
+import { useFavoriteToggle } from './index';
 
 describe('useFavoriteToggle', () => {
   let api: AxiosInstance;

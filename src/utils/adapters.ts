@@ -1,6 +1,5 @@
-import { PlaceCard, PlaceCardType, Rating } from '../types/place-card';
-import type { OfferDetailResponse, OfferPreviewResponse, ReviewResponse, UserResponse } from '../types/server';
-import type { OfferDetail, Review, User } from '../types/offer';
+import { PlaceCard, PlaceCardType, Rating } from '../types';
+import type { OfferDetailResponse, OfferPreviewResponse, ReviewResponse, UserResponse, OfferDetail, Review, User } from '../types';
 
 function adaptType(type: string): PlaceCardType {
   switch (type.toLowerCase()) {

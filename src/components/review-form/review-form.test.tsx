@@ -6,10 +6,8 @@ import type { AxiosInstance } from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 
 import { DataLoadingStatus } from '../../const';
-import { makeServerReview } from '../../test/factories';
-import { renderWithProviders } from '../../test/render';
-import { createTestStore, makeRootState } from '../../test/store';
-import type { RootStateOverrides } from '../../test/store';
+import { makeServerReview, renderWithProviders, createTestStore, makeRootState } from '../../test';
+import type { RootStateOverrides } from '../../test';
 import ReviewForm from './review-form';
 
 const VALID_COMMENT = 'a'.repeat(50);

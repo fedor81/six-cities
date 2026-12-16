@@ -10,14 +10,15 @@ vi.mock('../api', () => ({
   createAPI: vi.fn(),
 }));
 
-import { adaptOfferDetailToClient, adaptOfferToClient, adaptReviewToClient } from '../utils/adapters';
-import { createTestStore } from '../test/store';
+import { dropToken, saveToken } from '../api';
+import { adaptOfferDetailToClient, adaptOfferToClient, adaptReviewToClient } from '../utils';
 import {
+  createTestStore,
   makeAuthInfo,
   makeServerOffer,
   makeServerOfferDetail,
   makeServerReview,
-} from '../test/factories';
+} from '../test';
 import {
   changeFavoriteStatusAction,
   checkAuth,
@@ -35,6 +36,7 @@ describe('api actions', () => {
   let store: ReturnType<typeof createTestStore>;
 
   beforeEach(() => {
+    vi.clearAllMocks();
     api = axios.create();
     mockApi = new MockAdapter(api, { onNoMatch: 'throwException' });
     store = createTestStore({ api });
@@ -210,6 +212,7 @@ describe('api actions', () => {
       const result = await store.dispatch(checkAuth());
 
       expect(result.type).toBe(checkAuth.fulfilled.type);
+      expect(saveToken).toHaveBeenCalledWith(user.token);
       expect(result.payload).toEqual(user);
     });
 
@@ -242,6 +245,7 @@ describe('api actions', () => {
       const result = await store.dispatch(login(credentials));
 
       expect(result.type).toBe(login.fulfilled.type);
+      expect(saveToken).toHaveBeenCalledWith(user.token);
       expect(result.payload).toEqual(user);
     });
 
@@ -254,12 +258,13 @@ describe('api actions', () => {
       expect(result.payload).toBe('Неверные учётные данные');
     });
 
-    it('does not use rejectWithValue for unexpected errors', async () => {
+    it('rejects with an unavailable message on unexpected errors', async () => {
       mockApi.onPost('/login').reply(500);
 
       const result = await store.dispatch(login(credentials));
 
-      expect(result).toMatchObject({ meta: { rejectedWithValue: false } });
+      expect(result.type).toBe(login.rejected.type);
+      expect(result.payload).toBe('Не удалось войти. Сервер недоступен, попробуйте позже.');
     });
   });
 
@@ -271,6 +276,7 @@ describe('api actions', () => {
 
       expect(result.type).toBe(logout.fulfilled.type);
       expect(mockApi.history.delete).toHaveLength(1);
+      expect(dropToken).toHaveBeenCalled();
     });
 
     it('still fulfills when the server is unavailable', async () => {
@@ -279,6 +285,7 @@ describe('api actions', () => {
       const result = await store.dispatch(logout());
 
       expect(result.type).toBe(logout.fulfilled.type);
+      expect(dropToken).toHaveBeenCalled();
     });
   });
 });

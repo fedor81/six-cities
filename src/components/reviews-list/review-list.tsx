@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import ReviewItem from './review-item';
-import type { Review } from '../../types/offer';
+import type { Review } from '../../types';
 
 const MAX_REVIEWS = 10;
 

@@ -3,8 +3,7 @@ import { screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 
 import { AppRoute, AuthorizationStatus } from '../../const';
-import { renderWithProviders } from '../../test/render';
-import { createTestStore, makeRootState } from '../../test/store';
+import { renderWithProviders, createTestStore, makeRootState } from '../../test';
 import PrivateRoute from './private-route';
 
 function renderPrivateRoute(

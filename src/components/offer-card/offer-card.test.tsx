@@ -5,10 +5,8 @@ import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 
 import { AuthorizationStatus } from '../../const';
-import { PlaceCardType } from '../../types/place-card';
-import { makeOffer, makeServerOffer } from '../../test/factories';
-import { renderWithProviders } from '../../test/render';
-import { createTestStore, makeRootState } from '../../test/store';
+import { PlaceCardType } from '../../types';
+import { makeOffer, makeServerOffer, renderWithProviders, createTestStore, makeRootState } from '../../test';
 import { BookmarkButton, OfferBookmarkButton, OfferCardBody, RatingBar } from '.';
 import type { OfferCardBodyProps } from '.';
 import BookmarkIcon from './bookmark-icon';

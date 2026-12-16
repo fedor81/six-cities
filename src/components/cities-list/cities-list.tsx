@@ -2,7 +2,7 @@ import clsx from 'classnames';
 import { Link } from 'react-router-dom';
 
 import { AppRoute } from '../../const';
-import type { City } from '../../types/place-card';
+import type { City } from '../../types';
 
 type CitiesListProps = {
   cities: City[];

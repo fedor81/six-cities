@@ -5,11 +5,11 @@ import { StatusCodes } from 'http-status-codes';
 import { createAPI } from '../api';
 import { AuthorizationStatus } from '../const';
 import { dataReducer } from './data-slice';
-import { userReducer, setAuthorizationStatus } from './user-slice';
+import { userReducer, authorizationStatus } from './user-slice';
 
-export const api = createAPI();
+const api = createAPI();
 
-export const store = configureStore({
+export const STORE = configureStore({
   reducer: {
     data: dataReducer,
     user: userReducer,
@@ -26,12 +26,12 @@ api.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
     if (error.response?.status === StatusCodes.UNAUTHORIZED) {
-      store.dispatch(setAuthorizationStatus(AuthorizationStatus.NoAuth));
+      STORE.dispatch(authorizationStatus(AuthorizationStatus.NoAuth));
     }
 
     return Promise.reject(error);
   },
 );
 
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+export type RootState = ReturnType<typeof STORE.getState>;
+export type AppDispatch = typeof STORE.dispatch;

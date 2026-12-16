@@ -1,5 +1,5 @@
 import { SortingType } from '../const';
-import type { PlaceCard } from '../types/place-card';
+import type { PlaceCard } from '../types';
 
 export function sortOffers(offers: PlaceCard[], sorting: SortingType): PlaceCard[] {
   switch (sorting) {

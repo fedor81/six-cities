@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 
-import type { PlaceCardType, Rating } from '../../types/place-card';
+import type { PlaceCardType, Rating } from '../../types';
 import { AppRoute } from '../../const';
-import { getRatingPercentage } from '../../utils/rating';
+import { getRatingPercentage } from '../../utils';
 import RatingBar from './rating-bar';
 import PriceBlock from './price-block';
 
