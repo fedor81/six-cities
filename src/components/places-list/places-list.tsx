@@ -1,6 +1,6 @@
 import React from 'react';
 
-import type { PlaceCard } from '../../types/place-card';
+import type { PlaceCard } from '../../types';
 import PlaceCardComponent from '../place-card/place-card';
 
 type PlacesListProps = {

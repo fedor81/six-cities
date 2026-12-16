@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
-import { renderWithProviders } from '../../test/render';
-import { makeReview } from '../../test/factories';
+import { renderWithProviders, makeReview } from '../../test';
 import ReviewItem from './review-item';
 import ReviewList from './review-list';
 

@@ -8,9 +8,8 @@ import { act, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { AuthorizationStatus } from '../const';
-import { makeOffer, makeServerOffer } from '../test/factories';
-import { createTestStore, makeRootState } from '../test/store';
-import { useFavoriteToggle } from './use-favorite-toggle';
+import { makeOffer, makeServerOffer, createTestStore, makeRootState } from '../test';
+import { useFavoriteToggle } from './index';
 
 describe('useFavoriteToggle', () => {
   let api: AxiosInstance;
@@ -72,7 +71,7 @@ describe('useFavoriteToggle', () => {
       }),
     });
     mockApi
-      .onPost('/favorite/offer-1')
+      .onPost('/favorite/offer-1/1')
       .reply(200, makeServerOffer({ id: 'offer-1', isFavorite: true }));
 
     const { result } = renderHook(() => useFavoriteToggle(), {
@@ -99,7 +98,7 @@ describe('useFavoriteToggle', () => {
       }),
     });
     mockApi
-      .onDelete('/favorite/offer-1')
+      .onPost('/favorite/offer-1/0')
       .reply(200, makeServerOffer({ id: 'offer-1', isFavorite: false }));
 
     const { result } = renderHook(() => useFavoriteToggle(), {
@@ -113,6 +112,7 @@ describe('useFavoriteToggle', () => {
     await waitFor(() => {
       expect(store.getState().data.offers[0].isBookmarked).toBe(false);
     });
-    expect(mockApi.history.delete).toHaveLength(1);
+    expect(mockApi.history.post).toHaveLength(1);
+    expect(mockApi.history.delete).toHaveLength(0);
   });
 });

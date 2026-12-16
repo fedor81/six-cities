@@ -2,37 +2,37 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import type { AxiosError } from 'axios';
 import { StatusCodes } from 'http-status-codes';
 
-import type { PlaceCard } from '../types/place-card';
-import type { OfferDetail, Review } from '../types/offer';
-import type { AuthInfoResponse, LoginData, OfferDetailResponse, OfferPreviewResponse, ReviewResponse } from '../types/server';
-import { adaptOfferToClient, adaptOfferDetailToClient, adaptReviewToClient } from '../utils/adapters';
+import { ERROR_MESSAGES, NEARBY_OFFERS_LIMIT } from '../const';
+import { dropToken, saveToken } from '../api';
+import type { PlaceCard, OfferDetail, Review, AuthInfoResponse, LoginData, OfferDetailResponse, OfferPreviewResponse, ReviewResponse } from '../types';
+import { adaptOfferToClient, adaptOfferDetailToClient, adaptReviewToClient } from '../utils';
 
 type ThunkConfig<TReject = string> = {
   extra: import('axios').AxiosInstance;
   rejectValue: TReject;
 };
 
-export type OfferDetailsPayload = {
+type OfferDetailsPayload = {
   offer: OfferDetail;
   nearbyOffers: PlaceCard[];
 };
 
-export type OfferDetailsError = {
+type OfferDetailsError = {
   status: number | null;
   message: string;
 };
 
-export type ReviewData = {
+type ReviewData = {
   comment: string;
   rating: number;
 };
 
-export type ReviewSubmitArg = {
+type ReviewSubmitArg = {
   offerId: string;
   data: ReviewData;
 };
 
-export type ChangeFavoriteArg = {
+type ChangeFavoriteArg = {
   offerId: string;
   isFavorite: boolean;
 };
@@ -42,11 +42,12 @@ export const checkAuth = createAsyncThunk<AuthInfoResponse, undefined, ThunkConf
   async (_arg, { extra: api, rejectWithValue }) => {
     try {
       const { data } = await api.get<AuthInfoResponse>('/login');
+      saveToken(data.token);
       return data;
     } catch (error) {
       const axiosError = error as AxiosError;
       if (axiosError.response?.status === StatusCodes.UNAUTHORIZED) {
-        return rejectWithValue('Сессия истекла');
+        return rejectWithValue(ERROR_MESSAGES.sessionExpired);
       }
       throw error;
     }
@@ -58,13 +59,14 @@ export const login = createAsyncThunk<AuthInfoResponse, LoginData, ThunkConfig>(
   async (authData, { extra: api, rejectWithValue }) => {
     try {
       const { data } = await api.post<AuthInfoResponse>('/login', authData);
+      saveToken(data.token);
       return data;
     } catch (error) {
       const axiosError = error as AxiosError;
       if (axiosError.response?.status === StatusCodes.UNAUTHORIZED) {
-        return rejectWithValue('Неверные учётные данные');
+        return rejectWithValue(ERROR_MESSAGES.invalidCredentials);
       }
-      throw error;
+      return rejectWithValue(ERROR_MESSAGES.loginUnavailable);
     }
   }
 );
@@ -76,6 +78,8 @@ export const logout = createAsyncThunk<void, undefined, ThunkConfig>(
       await api.delete('/logout');
     } catch {
       // даже если сервер недоступен, локальную сессию нужно сбросить
+    } finally {
+      dropToken();
     }
   }
 );
@@ -87,7 +91,7 @@ export const fetchOffersAction = createAsyncThunk<PlaceCard[], undefined, ThunkC
       const { data } = await api.get<OfferPreviewResponse[]>('/offers');
       return data.map(adaptOfferToClient);
     } catch {
-      return rejectWithValue('Не удалось загрузить предложения. Проверьте подключение и попробуйте ещё раз.');
+      return rejectWithValue(ERROR_MESSAGES.offersLoadNetwork);
     }
   }
 );
@@ -99,7 +103,7 @@ export const fetchFavoritesAction = createAsyncThunk<PlaceCard[], undefined, Thu
       const { data } = await api.get<OfferPreviewResponse[]>('/favorite');
       return data.map(adaptOfferToClient);
     } catch {
-      return rejectWithValue('Не удалось загрузить избранные предложения. Попробуйте ещё раз.');
+      return rejectWithValue(ERROR_MESSAGES.favoritesLoadNetwork);
     }
   }
 );
@@ -120,7 +124,7 @@ export const fetchOfferDetailsAction = createAsyncThunk<
 
       return {
         offer: adaptOfferDetailToClient(offer, reviews),
-        nearbyOffers: nearby.slice(0, 3).map(adaptOfferToClient),
+        nearbyOffers: nearby.slice(0, NEARBY_OFFERS_LIMIT).map(adaptOfferToClient),
       };
     } catch (error) {
       const axiosError = error as AxiosError;
@@ -129,8 +133,8 @@ export const fetchOfferDetailsAction = createAsyncThunk<
       return rejectWithValue({
         status,
         message: status === StatusCodes.NOT_FOUND
-          ? 'Предложение не найдено.'
-          : 'Не удалось загрузить детали предложения.',
+          ? ERROR_MESSAGES.offerNotFound
+          : ERROR_MESSAGES.offerDetailsLoad,
       });
     }
   }
@@ -143,7 +147,7 @@ export const submitReviewAction = createAsyncThunk<Review, ReviewSubmitArg, Thun
       const { data } = await api.post<ReviewResponse>(`/comments/${offerId}`, reviewData);
       return adaptReviewToClient(data);
     } catch {
-      return rejectWithValue('Не удалось отправить комментарий. Попробуйте ещё раз.');
+      return rejectWithValue(ERROR_MESSAGES.reviewSubmitNetwork);
     }
   }
 );
@@ -152,13 +156,13 @@ export const changeFavoriteStatusAction = createAsyncThunk<PlaceCard, ChangeFavo
   'data/changeFavoriteStatus',
   async ({ offerId, isFavorite }, { extra: api, rejectWithValue }) => {
     try {
-      const { data } = isFavorite
-        ? await api.post<OfferPreviewResponse>(`/favorite/${offerId}`)
-        : await api.delete<OfferPreviewResponse>(`/favorite/${offerId}`);
+      const { data } = await api.post<OfferPreviewResponse>(
+        `/favorite/${offerId}/${isFavorite ? 1 : 0}`,
+      );
 
       return adaptOfferToClient(data);
     } catch {
-      return rejectWithValue('Не удалось обновить избранное. Попробуйте ещё раз.');
+      return rejectWithValue(ERROR_MESSAGES.favoriteUpdate);
     }
   }
 );

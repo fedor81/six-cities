@@ -6,9 +6,9 @@ import type { AxiosInstance } from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 
 import { AuthorizationStatus } from '../../const';
-import { createTestStore, makeRootState } from '../../test/store';
-import type { RootStateOverrides } from '../../test/store';
-import { makeAuthInfo, makeServerOfferDetail } from '../../test/factories';
+import { createTestStore, makeRootState } from '../../test';
+import type { RootStateOverrides } from '../../test';
+import { makeAuthInfo, makeServerOfferDetail } from '../../test';
 import App from './app';
 
 vi.mock('../map/map', () => ({
@@ -78,7 +78,7 @@ describe('App routing', () => {
       user: { authorizationStatus: AuthorizationStatus.Auth, user: makeAuthInfo() },
     });
 
-    expect(await screen.findByText('Nothing yet saved.')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing yet saved')).toBeInTheDocument();
   });
 
   it('renders the offer page for "/offer/:id"', async () => {

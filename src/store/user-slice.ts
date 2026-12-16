@@ -1,9 +1,8 @@
 import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 
-import { dropToken, saveToken } from '../api';
 import { AuthorizationStatus } from '../const';
-import type { AuthInfoResponse } from '../types/server';
+import type { AuthInfoResponse } from '../types';
 import { checkAuth, login, logout } from './api-actions';
 
 export type UserState = {
@@ -11,26 +10,22 @@ export type UserState = {
   user: AuthInfoResponse | null;
 };
 
-const initialState: UserState = {
+const INITIAL_STATE: UserState = {
   authorizationStatus: AuthorizationStatus.Unknown,
   user: null,
 };
 
 const userSlice = createSlice({
   name: 'user',
-  initialState,
+  initialState: INITIAL_STATE,
   reducers: {
-    setAuthorizationStatus(state, action: PayloadAction<AuthorizationStatus>) {
+    authorizationStatus(state, action: PayloadAction<AuthorizationStatus>) {
       state.authorizationStatus = action.payload;
-    },
-    setUser(state, action: PayloadAction<AuthInfoResponse | null>) {
-      state.user = action.payload;
     },
   },
   extraReducers: (builder) => {
     builder
       .addCase(checkAuth.fulfilled, (state, action) => {
-        saveToken(action.payload.token);
         state.user = action.payload;
         state.authorizationStatus = AuthorizationStatus.Auth;
       })
@@ -38,7 +33,6 @@ const userSlice = createSlice({
         state.authorizationStatus = AuthorizationStatus.NoAuth;
       })
       .addCase(login.fulfilled, (state, action) => {
-        saveToken(action.payload.token);
         state.user = action.payload;
         state.authorizationStatus = AuthorizationStatus.Auth;
       })
@@ -46,13 +40,12 @@ const userSlice = createSlice({
         state.authorizationStatus = AuthorizationStatus.NoAuth;
       })
       .addCase(logout.fulfilled, (state) => {
-        dropToken();
         state.user = null;
         state.authorizationStatus = AuthorizationStatus.NoAuth;
       });
   },
 });
 
-export const { setAuthorizationStatus, setUser } = userSlice.actions;
+export const { authorizationStatus } = userSlice.actions;
 
 export const userReducer = userSlice.reducer;

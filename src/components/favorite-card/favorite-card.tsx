@@ -1,7 +1,9 @@
 import { memo } from 'react';
 
-import type { PlaceCard } from '../../types/place-card';
-import OfferCardBody from '../offer-card/offer-card-body';
+import type { PlaceCard } from '../../types';
+import { OfferCardBody } from '../offer-card';
+
+type FavoriteCardProps = PlaceCard;
 
 const FavoriteCardInner = ({
   id,
@@ -12,7 +14,7 @@ const FavoriteCardInner = ({
   rating,
   isPremium,
   isBookmarked,
-}: PlaceCard): JSX.Element => (
+}: FavoriteCardProps): JSX.Element => (
   <article className="favorites__card place-card">
     <OfferCardBody
       isPremium={isPremium}
@@ -25,6 +27,8 @@ const FavoriteCardInner = ({
       bookmarkActive={isBookmarked}
       imgWidth={150}
       imgHeight={110}
+      imageWrapperClassName="favorites__image-wrapper"
+      infoClassName="favorites__card-info"
     />
   </article>
 );

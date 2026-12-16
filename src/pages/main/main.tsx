@@ -8,22 +8,28 @@ import PlacesList from '../../components/places-list/places-list';
 import ServerError from '../../components/server-error/server-error';
 import SortingOptions from '../../components/sorting-options/sorting-options';
 import Spinner from '../../components/spinner/spinner';
-import { CITIES, DataLoadingStatus, SortingType } from '../../const';
-import { changeCity } from '../../store/data-slice';
+import { CITIES, DataLoadingStatus, ERROR_MESSAGES, SortingType } from '../../const';
+import { city as cityAction } from '../../store/data-slice';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
-import { getOffersByCityName } from '../../store/selectors';
-import type { City } from '../../types/place-card';
-import { sortOffers } from '../../utils/sorting';
+import {
+  getCity,
+  getOffers,
+  getOffersByCityName,
+  getOffersError,
+  getOffersStatus,
+} from '../../store/selectors';
+import type { City } from '../../types';
+import { sortOffers } from '../../utils';
 
 function Main(): JSX.Element {
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
   const [sorting, setSorting] = useState<SortingType>(SortingType.Popular);
   const dispatch = useAppDispatch();
 
-  const city = useAppSelector((state) => state.data.city);
-  const offers = useAppSelector((state) => state.data.offers);
-  const offersStatus = useAppSelector((state) => state.data.offersStatus);
-  const offersError = useAppSelector((state) => state.data.offersError);
+  const city = useAppSelector(getCity);
+  const offers = useAppSelector(getOffers);
+  const offersStatus = useAppSelector(getOffersStatus);
+  const offersError = useAppSelector(getOffersError);
 
   const isError = offersStatus === DataLoadingStatus.Error;
   const isLoading = offersStatus === DataLoadingStatus.Idle || offersStatus === DataLoadingStatus.Loading;
@@ -36,7 +42,7 @@ function Main(): JSX.Element {
   const isEmpty = !isError && !isLoading && cityOffers.length === 0;
 
   const handleCityChange = (nextCity: City) => {
-    dispatch(changeCity(nextCity));
+    dispatch(cityAction(nextCity));
   };
 
   const handleOfferHover = useCallback((offerId: string | null) => setActiveOfferId(offerId), []);
@@ -50,7 +56,7 @@ function Main(): JSX.Element {
   if (isError) {
     placesContent = (
       <div className="cities__places-container container">
-        <ServerError message={offersError ?? 'Не удалось загрузить предложения.'} />
+        <ServerError message={offersError ?? ERROR_MESSAGES.offersLoad} />
       </div>
     );
   } else if (isEmpty) {

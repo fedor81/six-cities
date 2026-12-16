@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 
-import { makeCity, makeOffer } from '../../test/factories';
+import { makeCity, makeOffer } from '../../test';
 import Map from './map';
 
 const leaflet = vi.hoisted(() => {

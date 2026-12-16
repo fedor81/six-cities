@@ -1,15 +1,7 @@
 import faker from 'faker';
 
-import { PlaceCardType } from '../types/place-card';
-import type { City, PlaceCard } from '../types/place-card';
-import type { OfferDetail, Review, User } from '../types/offer';
-import type {
-  AuthInfoResponse,
-  OfferDetailResponse,
-  OfferPreviewResponse,
-  ReviewResponse,
-  UserResponse,
-} from '../types/server';
+import { PlaceCardType } from '../types';
+import type { City, PlaceCard, OfferDetail, Review, User, AuthInfoResponse, OfferDetailResponse, OfferPreviewResponse, ReviewResponse, UserResponse } from '../types';
 
 export const makeCity = (name = faker.address.cityName()): City => ({
   name,
@@ -20,7 +12,7 @@ export const makeCity = (name = faker.address.cityName()): City => ({
   },
 });
 
-export const makeUser = (): User => ({
+const makeUser = (): User => ({
   name: faker.name.findName(),
   avatarUrl: faker.image.imageUrl(),
   isPro: faker.datatype.boolean(),
@@ -71,7 +63,7 @@ export const makeAuthInfo = (): AuthInfoResponse => ({
   token: faker.datatype.uuid(),
 });
 
-export const makeServerUser = (): UserResponse => ({
+const makeServerUser = (): UserResponse => ({
   name: faker.name.findName(),
   avatarUrl: faker.image.imageUrl(),
   isPro: faker.datatype.boolean(),

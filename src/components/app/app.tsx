@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Route, BrowserRouter, Routes } from 'react-router-dom';
 
 import { AppRoute } from '../../const';
-import { checkAuth, fetchOffersAction } from '../../store/api-actions';
+import { checkAuth, fetchFavoritesAction, fetchOffersAction } from '../../store/api-actions';
 import { useAppDispatch } from '../../store/hooks';
 import Main from '../../pages/main/main';
 import NotFound from '../../pages/not-found/not-found';
@@ -17,10 +17,15 @@ function App(): JSX.Element {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    dispatch(checkAuth()).catch(() => {
-      // network error — reducer уже установил статус NoAuth
-    });
     dispatch(fetchOffersAction());
+    dispatch(checkAuth())
+      .unwrap()
+      .then(() => {
+        dispatch(fetchFavoritesAction());
+      })
+      .catch(() => {
+        // network error — reducer уже установил статус NoAuth
+      });
   }, [dispatch]);
 
   return (

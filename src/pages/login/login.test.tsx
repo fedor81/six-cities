@@ -6,11 +6,9 @@ import type { AxiosInstance } from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import { Route, Routes } from 'react-router-dom';
 
-import { AuthorizationStatus, CITIES } from '../../const';
-import { makeAuthInfo } from '../../test/factories';
-import { renderWithProviders } from '../../test/render';
-import { createTestStore, makeRootState } from '../../test/store';
-import type { RootStateOverrides } from '../../test/store';
+import { AuthorizationStatus, CITIES, DataLoadingStatus } from '../../const';
+import { makeAuthInfo, renderWithProviders, createTestStore, makeRootState } from '../../test';
+import type { RootStateOverrides } from '../../test';
 import Login from './login';
 
 describe('Login', () => {
@@ -53,6 +51,8 @@ describe('Login', () => {
   it('submits credentials and redirects on success', async () => {
     const authInfo = makeAuthInfo();
     mockApi.onPost('/login').reply(200, authInfo);
+    mockApi.onGet('/offers').reply(200, []);
+    mockApi.onGet('/favorite').reply(200, []);
     const { store } = renderLogin();
 
     await userEvent.type(screen.getByPlaceholderText('Email'), 'user@mail.com');
@@ -68,6 +68,10 @@ describe('Login', () => {
       email: 'user@mail.com',
       password: 'password1',
     });
+    await waitFor(() => {
+      expect(store.getState().data.offersStatus).toBe(DataLoadingStatus.Success);
+      expect(store.getState().data.favoritesStatus).toBe(DataLoadingStatus.Success);
+    });
   });
 
   it('stays on the page when the credentials are rejected', async () => {
@@ -81,6 +85,20 @@ describe('Login', () => {
     await waitFor(() => expect(mockApi.history.post).toHaveLength(1));
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
     expect(screen.queryByText('main page')).not.toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Неверные учётные данные');
+  });
+
+  it('shows a server unavailable message when login fails unexpectedly', async () => {
+    mockApi.onPost('/login').reply(500);
+    renderLogin();
+
+    await userEvent.type(screen.getByPlaceholderText('Email'), 'user@mail.com');
+    await userEvent.type(screen.getByPlaceholderText('Password'), 'password1');
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Не удалось войти. Сервер недоступен, попробуйте позже.',
+    );
   });
 
   it('redirects an authorized user to the main page', () => {

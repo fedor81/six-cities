@@ -3,13 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import { AppRoute, AuthorizationStatus } from '../const';
 import { changeFavoriteStatusAction } from '../store/api-actions';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { getAuthorizationStatus } from '../store/selectors';
 
 export function useFavoriteToggle(): (offerId: string, isFavorite: boolean) => void {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const authorizationStatus = useAppSelector((state) => state.user.authorizationStatus);
+  const authorizationStatus = useAppSelector(getAuthorizationStatus);
 
-  return (offerId: string, isFavorite: boolean) => {
+  const handleFavoriteToggle = (offerId: string, isFavorite: boolean) => {
     if (authorizationStatus !== AuthorizationStatus.Auth) {
       navigate(AppRoute.Login);
       return;
@@ -17,4 +18,6 @@ export function useFavoriteToggle(): (offerId: string, isFavorite: boolean) => v
 
     dispatch(changeFavoriteStatusAction({ offerId, isFavorite: !isFavorite }));
   };
+
+  return handleFavoriteToggle;
 }

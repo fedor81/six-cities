@@ -1,7 +1,7 @@
 import React from 'react';
 
-import type { PlaceCard } from '../../types/place-card';
-import OfferCardBody from '../offer-card/offer-card-body';
+import type { PlaceCard } from '../../types';
+import { OfferCardBody } from '../offer-card';
 
 type PlaceCardProps = PlaceCard & {
   isActive: boolean;

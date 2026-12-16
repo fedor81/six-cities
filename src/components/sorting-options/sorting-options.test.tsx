@@ -3,7 +3,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { SORTING_OPTIONS, SortingType } from '../../const';
-import { renderWithProviders } from '../../test/render';
+import { renderWithProviders } from '../../test';
 import SortingOptions from './sorting-options';
 
 describe('SortingOptions', () => {
@@ -13,6 +13,7 @@ describe('SortingOptions', () => {
     );
 
     expect(screen.getByText('Sort by')).toBeInTheDocument();
+    expect(container.querySelector('.places__sorting')).toHaveTextContent('Sort by Popular');
     expect(container.querySelectorAll('.places__option')).toHaveLength(
       SORTING_OPTIONS.length,
     );

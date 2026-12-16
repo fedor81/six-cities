@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 
-import { renderWithProviders } from '../../test/render';
-import { makeCity, makeOffer } from '../../test/factories';
+import { renderWithProviders, makeCity, makeOffer } from '../../test';
 import FavoritesPlacesList from './favorites-places-list';
 
 describe('FavoritesPlacesList', () => {

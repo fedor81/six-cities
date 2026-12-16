@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
-import { renderWithProviders } from '../../test/render';
-import { makeOffer } from '../../test/factories';
+import { renderWithProviders, makeOffer } from '../../test';
 import NearPlacesList from './near-places-list';
 
 describe('NearPlacesList', () => {

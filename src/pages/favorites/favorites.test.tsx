@@ -5,10 +5,8 @@ import type { AxiosInstance } from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 
 import { DataLoadingStatus } from '../../const';
-import { makeOffer, makeServerOffer } from '../../test/factories';
-import { renderWithProviders } from '../../test/render';
-import { createTestStore, makeRootState } from '../../test/store';
-import type { RootStateOverrides } from '../../test/store';
+import { makeOffer, makeServerOffer, renderWithProviders, createTestStore, makeRootState } from '../../test';
+import type { RootStateOverrides } from '../../test';
 import Favorites from './favorites';
 
 describe('Favorites', () => {
@@ -47,7 +45,7 @@ describe('Favorites', () => {
       data: { favorites: [], favoritesStatus: DataLoadingStatus.Success },
     });
 
-    expect(await screen.findByText('Nothing yet saved.')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing yet saved')).toBeInTheDocument();
   });
 
   it('renders saved offers grouped by city', async () => {
@@ -86,6 +84,6 @@ describe('Favorites', () => {
     expect(
       await screen.findByText('Не удалось загрузить избранные предложения. Попробуйте ещё раз.'),
     ).toBeInTheDocument();
-    expect(screen.queryByText('Nothing yet saved.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nothing yet saved')).not.toBeInTheDocument();
   });
 });

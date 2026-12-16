@@ -2,15 +2,13 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Provider } from 'react-redux';
 import App from './components/app/app';
-import { store } from './store';
+import { STORE } from './store';
 
-const root = ReactDOM.createRoot(
+ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement,
-);
-
-root.render(
+).render(
   <React.StrictMode>
-    <Provider store={store}>
+    <Provider store={STORE}>
       <App />
     </Provider>
   </React.StrictMode>,

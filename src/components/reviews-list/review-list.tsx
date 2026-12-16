@@ -1,15 +1,17 @@
 import { useMemo } from 'react';
+import type { ReactNode } from 'react';
 
 import ReviewItem from './review-item';
-import type { Review } from '../../types/offer';
+import type { Review } from '../../types';
 
 const MAX_REVIEWS = 10;
 
 type ReviewListProps = {
   reviews: Review[];
+  children?: ReactNode;
 };
 
-function ReviewList({ reviews }: ReviewListProps): JSX.Element {
+function ReviewList({ reviews, children }: ReviewListProps): JSX.Element {
   const visibleReviews = useMemo(
     () => [...reviews]
       .sort((first, second) => new Date(second.date).getTime() - new Date(first.date).getTime())
@@ -27,6 +29,7 @@ function ReviewList({ reviews }: ReviewListProps): JSX.Element {
           <ReviewItem key={review.id} {...review} />
         ))}
       </ul>
+      {children}
     </section>
   );
 }

@@ -2,19 +2,14 @@ import { describe, expect, it } from 'vitest';
 import faker from 'faker';
 
 import { CITIES, DataLoadingStatus } from '../const';
-import { makeDataState } from '../test/store';
-import {
-  makeCity,
-  makeOffer,
-  makeOfferDetail,
-  makeReview,
-} from '../test/factories';
-import { dataReducer, changeCity, fillOffers } from './data-slice';
+import { makeCity, makeDataState, makeOffer, makeOfferDetail, makeReview } from '../test';
+import { dataReducer, city } from './data-slice';
 import {
   changeFavoriteStatusAction,
   fetchFavoritesAction,
   fetchOfferDetailsAction,
   fetchOffersAction,
+  logout,
   submitReviewAction,
 } from './api-actions';
 
@@ -29,16 +24,31 @@ describe('dataReducer', () => {
     expect(state.offersStatus).toBe(DataLoadingStatus.Idle);
   });
 
-  it('handles changeCity', () => {
-    const city = makeCity();
+  it('handles city', () => {
+    const nextCity = makeCity();
 
-    expect(dataReducer(makeDataState(), changeCity(city)).city).toBe(city);
+    expect(dataReducer(makeDataState(), city(nextCity)).city).toBe(nextCity);
   });
 
-  it('handles fillOffers', () => {
-    const offers = [makeOffer()];
+  it('clears favorites and bookmarks on logout fulfilled', () => {
+    const offer = makeOffer({ id: 'offer-1', isBookmarked: true });
+    const details = makeOfferDetail({ id: 'offer-1', isBookmarked: true });
+    const state = dataReducer(
+      makeDataState({
+        offers: [offer],
+        favorites: [offer],
+        offerDetails: { 'offer-1': details },
+        nearbyOffers: { 'offer-2': [offer] },
+        favoritesStatus: DataLoadingStatus.Success,
+      }),
+      logout.fulfilled(undefined, 'req', undefined),
+    );
 
-    expect(dataReducer(makeDataState(), fillOffers(offers)).offers).toEqual(offers);
+    expect(state.favorites).toEqual([]);
+    expect(state.favoritesStatus).toBe(DataLoadingStatus.Idle);
+    expect(state.offers[0].isBookmarked).toBe(false);
+    expect(state.offerDetails['offer-1'].isBookmarked).toBe(false);
+    expect(state.nearbyOffers['offer-2'][0].isBookmarked).toBe(false);
   });
 
   describe('fetchOffersAction', () => {

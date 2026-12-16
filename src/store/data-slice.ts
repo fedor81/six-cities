@@ -2,10 +2,16 @@ import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { StatusCodes } from 'http-status-codes';
 
-import { CITIES, DataLoadingStatus } from '../const';
-import type { OfferDetail } from '../types/offer';
-import type { City, PlaceCard } from '../types/place-card';
-import { fetchOfferDetailsAction, fetchOffersAction, changeFavoriteStatusAction, fetchFavoritesAction, submitReviewAction } from './api-actions';
+import { CITIES, DataLoadingStatus, ERROR_MESSAGES } from '../const';
+import type { OfferDetail, City, PlaceCard } from '../types';
+import {
+  changeFavoriteStatusAction,
+  fetchFavoritesAction,
+  fetchOfferDetailsAction,
+  fetchOffersAction,
+  logout,
+  submitReviewAction,
+} from './api-actions';
 
 export type DataState = {
   city: City;
@@ -24,7 +30,7 @@ export type DataState = {
   reviewSubmitError: string | null;
 };
 
-const initialState: DataState = {
+const INITIAL_STATE: DataState = {
   city: CITIES[0],
   offers: [],
   offersStatus: DataLoadingStatus.Idle,
@@ -43,13 +49,10 @@ const initialState: DataState = {
 
 const dataSlice = createSlice({
   name: 'data',
-  initialState,
+  initialState: INITIAL_STATE,
   reducers: {
-    changeCity(state, action: PayloadAction<City>) {
+    city(state, action: PayloadAction<City>) {
       state.city = action.payload;
-    },
-    fillOffers(state, action: PayloadAction<PlaceCard[]>) {
-      state.offers = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -64,7 +67,7 @@ const dataSlice = createSlice({
       })
       .addCase(fetchOffersAction.rejected, (state, action) => {
         state.offersStatus = DataLoadingStatus.Error;
-        state.offersError = action.payload ?? 'Не удалось загрузить предложения.';
+        state.offersError = action.payload ?? ERROR_MESSAGES.offersLoad;
       })
       .addCase(fetchFavoritesAction.pending, (state) => {
         state.favoritesStatus = DataLoadingStatus.Loading;
@@ -76,7 +79,7 @@ const dataSlice = createSlice({
       })
       .addCase(fetchFavoritesAction.rejected, (state, action) => {
         state.favoritesStatus = DataLoadingStatus.Error;
-        state.favoritesError = action.payload ?? 'Не удалось загрузить избранные предложения.';
+        state.favoritesError = action.payload ?? ERROR_MESSAGES.favoritesLoad;
       })
       .addCase(fetchOfferDetailsAction.pending, (state) => {
         state.offerDetailsStatus = DataLoadingStatus.Loading;
@@ -89,7 +92,7 @@ const dataSlice = createSlice({
       })
       .addCase(fetchOfferDetailsAction.rejected, (state, action) => {
         state.offerDetailsStatus = DataLoadingStatus.Error;
-        state.offerDetailsError = action.payload?.message ?? 'Не удалось загрузить детали предложения.';
+        state.offerDetailsError = action.payload?.message ?? ERROR_MESSAGES.offerDetailsLoad;
 
         if (action.payload?.status === StatusCodes.NOT_FOUND && action.meta.arg) {
           state.offerDetailsNotFound[action.meta.arg] = true;
@@ -110,7 +113,7 @@ const dataSlice = createSlice({
       })
       .addCase(submitReviewAction.rejected, (state, action) => {
         state.reviewSubmitStatus = DataLoadingStatus.Error;
-        state.reviewSubmitError = action.payload ?? 'Не удалось отправить комментарий.';
+        state.reviewSubmitError = action.payload ?? ERROR_MESSAGES.reviewSubmit;
       })
       .addCase(changeFavoriteStatusAction.fulfilled, (state, action) => {
         const updatedOffer = action.payload;
@@ -143,10 +146,26 @@ const dataSlice = createSlice({
         } else if (favoriteIndex !== -1) {
           state.favorites.splice(favoriteIndex, 1);
         }
+      })
+      .addCase(logout.fulfilled, (state) => {
+        state.favorites = [];
+        state.favoritesStatus = DataLoadingStatus.Idle;
+        state.favoritesError = null;
+        state.offers.forEach((offer) => {
+          offer.isBookmarked = false;
+        });
+        Object.values(state.offerDetails).forEach((offer) => {
+          offer.isBookmarked = false;
+        });
+        Object.values(state.nearbyOffers).forEach((nearby) => {
+          nearby.forEach((offer) => {
+            offer.isBookmarked = false;
+          });
+        });
       });
   },
 });
 
-export const { changeCity, fillOffers } = dataSlice.actions;
+export const { city } = dataSlice.actions;
 
 export const dataReducer = dataSlice.reducer;

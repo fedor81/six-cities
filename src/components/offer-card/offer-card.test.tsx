@@ -5,10 +5,8 @@ import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 
 import { AuthorizationStatus } from '../../const';
-import { PlaceCardType } from '../../types/place-card';
-import { makeOffer, makeServerOffer } from '../../test/factories';
-import { renderWithProviders } from '../../test/render';
-import { createTestStore, makeRootState } from '../../test/store';
+import { PlaceCardType } from '../../types';
+import { makeOffer, makeServerOffer, renderWithProviders, createTestStore, makeRootState } from '../../test';
 import { BookmarkButton, OfferBookmarkButton, OfferCardBody, RatingBar } from '.';
 import type { OfferCardBodyProps } from '.';
 import BookmarkIcon from './bookmark-icon';
@@ -69,7 +67,7 @@ describe('BookmarkButton', () => {
     const offer = makeOffer({ id: 'offer-1', isBookmarked: false });
     const { mockApi, store } = createAuthStore(offer);
     mockApi
-      .onPost('/favorite/offer-1')
+      .onPost('/favorite/offer-1/1')
       .reply(200, makeServerOffer({ id: 'offer-1', isFavorite: true }));
 
     renderWithProviders(<BookmarkButton isActive={false} offerId="offer-1" />, { store });
@@ -94,7 +92,7 @@ describe('OfferBookmarkButton', () => {
     const offer = makeOffer({ id: 'offer-1', isBookmarked: true });
     const { mockApi, store } = createAuthStore(offer);
     mockApi
-      .onDelete('/favorite/offer-1')
+      .onPost('/favorite/offer-1/0')
       .reply(200, makeServerOffer({ id: 'offer-1', isFavorite: false }));
 
     renderWithProviders(<OfferBookmarkButton isActive offerId="offer-1" />, { store });
@@ -103,7 +101,7 @@ describe('OfferBookmarkButton', () => {
     await waitFor(() => {
       expect(store.getState().data.offers[0].isBookmarked).toBe(false);
     });
-    expect(mockApi.history.delete).toHaveLength(1);
+    expect(mockApi.history.post).toHaveLength(1);
     mockApi.restore();
   });
 });

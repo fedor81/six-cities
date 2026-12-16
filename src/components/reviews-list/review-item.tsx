@@ -1,12 +1,13 @@
-import { formatDate } from '../../utils/date';
-import type { Review } from '../../types/offer';
+import { MAX_PERCENT, MAX_RATING } from '../../const';
+import { formatDate } from '../../utils';
+import type { Review } from '../../types';
 
-import RatingBar from '../offer-card/rating-bar';
+import { RatingBar } from '../offer-card';
 
 type ReviewItemProps = Review;
 
 function ReviewItem({ user, comment, rating, date }: ReviewItemProps): JSX.Element {
-  const starsWidth = (rating / 5) * 100;
+  const starsWidth = (rating / MAX_RATING) * MAX_PERCENT;
 
   return (
     <li className="reviews__item">

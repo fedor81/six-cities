@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
-import { renderWithProviders } from '../../test/render';
-import { makeOffer } from '../../test/factories';
+import { renderWithProviders, makeOffer } from '../../test';
 import PlacesList from './places-list';
 
 describe('PlacesList', () => {

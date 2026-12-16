@@ -10,14 +10,15 @@ vi.mock('../api', () => ({
   createAPI: vi.fn(),
 }));
 
-import { adaptOfferDetailToClient, adaptOfferToClient, adaptReviewToClient } from '../utils/adapters';
-import { createTestStore } from '../test/store';
+import { dropToken, saveToken } from '../api';
+import { adaptOfferDetailToClient, adaptOfferToClient, adaptReviewToClient } from '../utils';
 import {
+  createTestStore,
   makeAuthInfo,
   makeServerOffer,
   makeServerOfferDetail,
   makeServerReview,
-} from '../test/factories';
+} from '../test';
 import {
   changeFavoriteStatusAction,
   checkAuth,
@@ -35,6 +36,7 @@ describe('api actions', () => {
   let store: ReturnType<typeof createTestStore>;
 
   beforeEach(() => {
+    vi.clearAllMocks();
     api = axios.create();
     mockApi = new MockAdapter(api, { onNoMatch: 'throwException' });
     store = createTestStore({ api });
@@ -164,9 +166,9 @@ describe('api actions', () => {
   });
 
   describe('changeFavoriteStatusAction', () => {
-    it('posts when adding to favorites', async () => {
+    it('posts with status 1 when adding to favorites', async () => {
       const serverOffer = makeServerOffer({ id: 'offer-1', isFavorite: true });
-      mockApi.onPost('/favorite/offer-1').reply(200, serverOffer);
+      mockApi.onPost('/favorite/offer-1/1').reply(200, serverOffer);
 
       const result = await store.dispatch(
         changeFavoriteStatusAction({ offerId: 'offer-1', isFavorite: true }),
@@ -176,20 +178,21 @@ describe('api actions', () => {
       expect(result.payload).toEqual(adaptOfferToClient(serverOffer));
     });
 
-    it('deletes when removing from favorites', async () => {
+    it('posts with status 0 when removing from favorites', async () => {
       const serverOffer = makeServerOffer({ id: 'offer-1', isFavorite: false });
-      mockApi.onDelete('/favorite/offer-1').reply(200, serverOffer);
+      mockApi.onPost('/favorite/offer-1/0').reply(200, serverOffer);
 
       const result = await store.dispatch(
         changeFavoriteStatusAction({ offerId: 'offer-1', isFavorite: false }),
       );
 
-      expect(mockApi.history.delete).toHaveLength(1);
+      expect(mockApi.history.post).toHaveLength(1);
+      expect(mockApi.history.delete).toHaveLength(0);
       expect(result.payload).toEqual(adaptOfferToClient(serverOffer));
     });
 
     it('rejects with a friendly message on error', async () => {
-      mockApi.onPost('/favorite/offer-1').reply(500);
+      mockApi.onPost('/favorite/offer-1/1').reply(500);
 
       const result = await store.dispatch(
         changeFavoriteStatusAction({ offerId: 'offer-1', isFavorite: true }),
@@ -210,6 +213,7 @@ describe('api actions', () => {
       const result = await store.dispatch(checkAuth());
 
       expect(result.type).toBe(checkAuth.fulfilled.type);
+      expect(saveToken).toHaveBeenCalledWith(user.token);
       expect(result.payload).toEqual(user);
     });
 
@@ -242,6 +246,7 @@ describe('api actions', () => {
       const result = await store.dispatch(login(credentials));
 
       expect(result.type).toBe(login.fulfilled.type);
+      expect(saveToken).toHaveBeenCalledWith(user.token);
       expect(result.payload).toEqual(user);
     });
 
@@ -254,12 +259,13 @@ describe('api actions', () => {
       expect(result.payload).toBe('Неверные учётные данные');
     });
 
-    it('does not use rejectWithValue for unexpected errors', async () => {
+    it('rejects with an unavailable message on unexpected errors', async () => {
       mockApi.onPost('/login').reply(500);
 
       const result = await store.dispatch(login(credentials));
 
-      expect(result).toMatchObject({ meta: { rejectedWithValue: false } });
+      expect(result.type).toBe(login.rejected.type);
+      expect(result.payload).toBe('Не удалось войти. Сервер недоступен, попробуйте позже.');
     });
   });
 
@@ -271,6 +277,7 @@ describe('api actions', () => {
 
       expect(result.type).toBe(logout.fulfilled.type);
       expect(mockApi.history.delete).toHaveLength(1);
+      expect(dropToken).toHaveBeenCalled();
     });
 
     it('still fulfills when the server is unavailable', async () => {
@@ -279,6 +286,7 @@ describe('api actions', () => {
       const result = await store.dispatch(logout());
 
       expect(result.type).toBe(logout.fulfilled.type);
+      expect(dropToken).toHaveBeenCalled();
     });
   });
 });

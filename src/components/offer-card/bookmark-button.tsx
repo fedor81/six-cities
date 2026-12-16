@@ -1,6 +1,6 @@
 import clsx from 'classnames';
 
-import { useFavoriteToggle } from '../../hooks/use-favorite-toggle';
+import { useFavoriteToggle } from '../../hooks';
 
 type BookmarkButtonProps = {
   isActive: boolean;
@@ -8,7 +8,7 @@ type BookmarkButtonProps = {
 };
 
 function BookmarkButton({ isActive, offerId }: BookmarkButtonProps): JSX.Element {
-  const toggleFavorite = useFavoriteToggle();
+  const handleFavoriteToggle = useFavoriteToggle();
 
   return (
     <button
@@ -18,7 +18,7 @@ function BookmarkButton({ isActive, offerId }: BookmarkButtonProps): JSX.Element
         { 'place-card__bookmark-button--active': isActive },
       )}
       type="button"
-      onClick={() => toggleFavorite(offerId, isActive)}
+      onClick={() => handleFavoriteToggle(offerId, isActive)}
     >
       <svg className="place-card__bookmark-icon" width="18" height="19">
         <use xlinkHref="#icon-bookmark"></use>

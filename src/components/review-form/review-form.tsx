@@ -1,11 +1,14 @@
-import { useState, useCallback, Fragment } from 'react';
+import { useState, useCallback, useEffect, useRef, Fragment } from 'react';
 
-import { DataLoadingStatus } from '../../const';
+import { DataLoadingStatus, RATING_VALUES } from '../../const';
 import { submitReviewAction } from '../../store/api-actions';
 import { useAppDispatch, useAppSelector } from '../../store/hooks';
+import { getReviewSubmitError, getReviewSubmitStatus } from '../../store/selectors';
 
 const MIN_REVIEW_LENGTH = 50;
 const MAX_REVIEW_LENGTH = 300;
+const NO_RATING = 0;
+const EMPTY_REVIEW = { text: '', rating: NO_RATING };
 
 const RATING_TITLES: Record<number, string> = {
   5: 'perfect',
@@ -21,15 +24,24 @@ type ReviewFormProps = {
 
 function ReviewForm({ offerId }: ReviewFormProps): JSX.Element {
   const dispatch = useAppDispatch();
-  const reviewSubmitStatus = useAppSelector((state) => state.data.reviewSubmitStatus);
-  const reviewSubmitError = useAppSelector((state) => state.data.reviewSubmitError);
-  const [review, setReview] = useState({ text: '', rating: 0 });
+  const reviewSubmitStatus = useAppSelector(getReviewSubmitStatus);
+  const reviewSubmitError = useAppSelector(getReviewSubmitError);
+  const [review, setReview] = useState({ ...EMPTY_REVIEW });
+  const isMountedRef = useRef(true);
 
   const isSubmitting = reviewSubmitStatus === DataLoadingStatus.Loading;
 
+  useEffect(() => {
+    isMountedRef.current = true;
+
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const isSubmitDisabled =
     isSubmitting ||
-    review.rating === 0 ||
+    review.rating === NO_RATING ||
     review.text.length < MIN_REVIEW_LENGTH ||
     review.text.length > MAX_REVIEW_LENGTH;
 
@@ -57,7 +69,11 @@ function ReviewForm({ offerId }: ReviewFormProps): JSX.Element {
 
       dispatch(submitReviewAction({ offerId, data: { comment: review.text, rating: review.rating } }))
         .unwrap()
-        .then(() => setReview({ text: '', rating: 0 }))
+        .then(() => {
+          if (isMountedRef.current) {
+            setReview({ ...EMPTY_REVIEW });
+          }
+        })
         .catch(() => undefined);
     },
     [dispatch, offerId, review, isSubmitDisabled],
@@ -69,7 +85,7 @@ function ReviewForm({ offerId }: ReviewFormProps): JSX.Element {
         Your review
       </label>
       <div className="reviews__rating-form form__rating">
-        {[5, 4, 3, 2, 1].map((star) => (
+        {RATING_VALUES.map((star) => (
           <Fragment key={star}>
             <input
               className="form__rating-input visually-hidden"
