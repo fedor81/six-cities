@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, MouseEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 
 import Header from '../../components/header/header';
 import { AppRoute, AuthorizationStatus, CITIES, ERROR_MESSAGES } from '../../const';
@@ -107,9 +107,9 @@ function Login(): JSX.Element {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <a className="locations__item-link" href="#" onClick={handleQuickCityClick}>
+              <Link className="locations__item-link" to={AppRoute.Main} onClick={handleQuickCityClick}>
                 <span>{quickCity.name}</span>
-              </a>
+              </Link>
             </div>
           </section>
         </div>

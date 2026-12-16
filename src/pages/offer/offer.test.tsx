@@ -163,6 +163,17 @@ describe('Offer', () => {
     expect(screen.getByText('Your review')).toBeInTheDocument();
   });
 
+  it('renders the review form inside the reviews section', () => {
+    const offer = makeOfferDetail({ id: 'offer-1' });
+
+    const { container } = renderOffer({
+      data: { offerDetails: { 'offer-1': offer }, nearbyOffers: { 'offer-1': [] } },
+      user: { authorizationStatus: AuthorizationStatus.Auth },
+    });
+
+    expect(container.querySelector('.offer__reviews .reviews__form')).toBeInTheDocument();
+  });
+
   it('loads the offer on mount', async () => {
     const serverOffer = makeServerOfferDetail({ id: 'offer-1', title: 'Loaded offer' });
     mockApi.onGet('/offers/offer-1').reply(200, serverOffer);

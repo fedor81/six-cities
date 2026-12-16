@@ -74,7 +74,7 @@ function Offer(): JSX.Element {
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {[...new Set(offer.images)].slice(0, MAX_OFFER_IMAGES).map((image) => (
+              {offer.images.slice(0, MAX_OFFER_IMAGES).map((image) => (
                 <div className="offer__image-wrapper" key={image}>
                   <img className="offer__image" src={image} alt={offer.title} />
                 </div>
@@ -144,8 +144,9 @@ function Offer(): JSX.Element {
                   </p>
                 </div>
               </div>
-              <ReviewList reviews={offer.reviews} />
-              {authorizationStatus === AuthorizationStatus.Auth && <ReviewForm offerId={offer.id} />}
+              <ReviewList reviews={offer.reviews}>
+                {authorizationStatus === AuthorizationStatus.Auth && <ReviewForm offerId={offer.id} />}
+              </ReviewList>
             </div>
           </div>
           <section className="offer__map map">
