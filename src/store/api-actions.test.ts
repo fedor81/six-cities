@@ -166,9 +166,9 @@ describe('api actions', () => {
   });
 
   describe('changeFavoriteStatusAction', () => {
-    it('posts when adding to favorites', async () => {
+    it('posts with status 1 when adding to favorites', async () => {
       const serverOffer = makeServerOffer({ id: 'offer-1', isFavorite: true });
-      mockApi.onPost('/favorite/offer-1').reply(200, serverOffer);
+      mockApi.onPost('/favorite/offer-1/1').reply(200, serverOffer);
 
       const result = await store.dispatch(
         changeFavoriteStatusAction({ offerId: 'offer-1', isFavorite: true }),
@@ -178,20 +178,21 @@ describe('api actions', () => {
       expect(result.payload).toEqual(adaptOfferToClient(serverOffer));
     });
 
-    it('deletes when removing from favorites', async () => {
+    it('posts with status 0 when removing from favorites', async () => {
       const serverOffer = makeServerOffer({ id: 'offer-1', isFavorite: false });
-      mockApi.onDelete('/favorite/offer-1').reply(200, serverOffer);
+      mockApi.onPost('/favorite/offer-1/0').reply(200, serverOffer);
 
       const result = await store.dispatch(
         changeFavoriteStatusAction({ offerId: 'offer-1', isFavorite: false }),
       );
 
-      expect(mockApi.history.delete).toHaveLength(1);
+      expect(mockApi.history.post).toHaveLength(1);
+      expect(mockApi.history.delete).toHaveLength(0);
       expect(result.payload).toEqual(adaptOfferToClient(serverOffer));
     });
 
     it('rejects with a friendly message on error', async () => {
-      mockApi.onPost('/favorite/offer-1').reply(500);
+      mockApi.onPost('/favorite/offer-1/1').reply(500);
 
       const result = await store.dispatch(
         changeFavoriteStatusAction({ offerId: 'offer-1', isFavorite: true }),

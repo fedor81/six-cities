@@ -156,9 +156,9 @@ export const changeFavoriteStatusAction = createAsyncThunk<PlaceCard, ChangeFavo
   'data/changeFavoriteStatus',
   async ({ offerId, isFavorite }, { extra: api, rejectWithValue }) => {
     try {
-      const { data } = isFavorite
-        ? await api.post<OfferPreviewResponse>(`/favorite/${offerId}`)
-        : await api.delete<OfferPreviewResponse>(`/favorite/${offerId}`);
+      const { data } = await api.post<OfferPreviewResponse>(
+        `/favorite/${offerId}/${isFavorite ? 1 : 0}`,
+      );
 
       return adaptOfferToClient(data);
     } catch {
